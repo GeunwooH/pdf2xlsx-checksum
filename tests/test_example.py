@@ -21,6 +21,23 @@ def test_census_example_matches_source(tmp_path):
     ]
 
 
+def test_hard_cases_keep_ids_wrapped_text_and_negatives(tmp_path):
+    out = tmp_path / "hard.xlsx"
+    run = subprocess.run(
+        [sys.executable, str(ROOT / "pdf2xlsx.py"), str(ROOT / "examples" / "hard-cases.pdf"), str(out)],
+        capture_output=True, text=True, check=True,
+    )
+    assert "check_ok=1/1" in run.stdout
+    rows = list(openpyxl.load_workbook(out)["T01_p1"].iter_rows(values_only=True))
+    assert rows == [
+        ("ID", "Item", "Qty", "Amount"),
+        ("00123", "Steel bolt M8, zinc plated, long description that wraps onto a second line", 1200, 4560000),
+        ("00045", "Nut", 30, -12000),
+        ("01000", "Washer", 7, 1050),
+        ("00007", "Total", 1237, 4550050),
+    ]
+
+
 def test_parse_number_formats():
     sys.path.insert(0, str(ROOT))
     from pdf2xlsx import parse_number

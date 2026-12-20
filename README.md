@@ -99,6 +99,8 @@ PDF가 아닌 CSV·엑셀 취합 작업에도 같은 검산을 하고 싶다면 
 
 두 표 모두 왼쪽 바깥 세로 테두리가 없지만, 가로 괘선이 이어지는 범위까지 표 상자를 넓혀 행 제목 열(`연 도`, `연령`)도 함께 옮깁니다.
 
+`examples/hard-cases.pdf`(만드는 스크립트: `examples/make_hard_cases.py`)는 앞자리가 0인 ID(`00123`), 두 줄로 접힌 품명, 괄호 음수(`(12,000)`)가 들어 있는 작은 표입니다. 변환하면 ID는 0이 살아 있는 글자로, 품명은 한 칸으로, `(12,000)`은 숫자 -12000으로 들어가고 검산은 `1/1 OK`입니다.
+
 ## 정확도와 한계
 
 검산이 `OK`인데 행 제목 열이 빠졌던 사례와 고친 과정: [검산이 OK인데 열이 빠졌다](https://geunwooh.github.io/data-portfolio/checksum-ok-but-column-missing.html)
@@ -183,6 +185,8 @@ For CSV or spreadsheet merges, `templates/checksum-template-en.xlsx` (and the Ko
 ```
 
 Both tables have no left outer border; the table box is widened to where the horizontal rules end, so the row-label column (years / age groups) is kept.
+
+`examples/hard-cases.pdf` (built by `examples/make_hard_cases.py`) is a small table with leading-zero IDs (`00123`), an item name wrapped onto two lines, and a negative in parentheses (`(12,000)`). The IDs stay text with their zeros, the wrapped name stays in one cell, `(12,000)` becomes the number -12000, and the check is `1/1 OK`.
 
 ## Accuracy and limits
 
