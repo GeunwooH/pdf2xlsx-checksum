@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdf2xlsx-checksum"
+version = "0.1.0"
+description = "PDF tables to clean Excel with a checksum sheet (검산 시트)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+    "pdfplumber>=0.11",
+    "pypdfium2>=4.30",
+    "numpy>=1.26",
+    "openpyxl>=3.1",
+    "Pillow>=10",
+]
+
+[project.optional-dependencies]
+ocr-mac = ["ocrmac"]
+tesseract = ["pytesseract"]
+
+[project.scripts]
+pdf2xlsx = "pdf2xlsx:main"
+
+[project.urls]
+Homepage = "https://github.com/GeunwooH/pdf2xlsx-checksum"
+
+[tool.setuptools]
+py-modules = ["pdf2xlsx"]
