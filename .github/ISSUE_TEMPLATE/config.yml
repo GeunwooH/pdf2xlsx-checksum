@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 변환을 맡기고 싶어요 / Hire me to convert
+    url: https://contra.com/s/7ARNssZQ-pdf-tables-to-clean-excel-with-a-checksum-sheet
+    about: 많은 PDF나 스캔본을 검수까지 포함해 맡기려면 / For a batch or scans that need human checking
+  - name: 포트폴리오 / Portfolio
+    url: https://geunwooh.github.io/data-portfolio/
+    about: 지금까지의 변환 사례와 검산 시트 / Past cases with their checksum sheets

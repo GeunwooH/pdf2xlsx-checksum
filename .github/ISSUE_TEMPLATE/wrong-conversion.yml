@@ -1,0 +1,40 @@
+name: 변환 결과가 틀렸어요 / Wrong conversion
+description: 표가 빠지거나 숫자·열이 어긋난 PDF를 알려 주세요. / Report a PDF whose table came out wrong.
+labels: [conversion]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        개인정보가 담긴 PDF는 올리지 마세요. 공개 자료이거나 개인정보를 가린 쪽만 올려 주세요.
+        Please do not upload PDFs with personal data. Use public documents or a page with personal data masked.
+  - type: input
+    id: source
+    attributes:
+      label: PDF 출처 또는 첨부 / PDF source or attachment
+      description: 공개 URL이 있으면 적어 주세요. 없으면 아래 설명란에 파일을 끌어다 놓으세요.
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: 실행한 명령 / Command
+      placeholder: pdf2xlsx in.pdf out.xlsx --pages 3
+    validations:
+      required: true
+  - type: textarea
+    id: checksum
+    attributes:
+      label: 검산 시트 결과 / Checksum sheet rows
+      description: 해당 표의 행(표, 행 수, 열 수, 숫자 셀 수, 원문 숫자 수, 일치)을 붙여 주세요.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: 무엇이 틀렸나요 / What is wrong
+      description: 빠진 열, 밀린 칸, 글자로 남은 숫자 등. 스크린샷이 있으면 좋습니다.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 버전과 OS / Version and OS
+      placeholder: v0.1.2, macOS 15 / Ubuntu 24.04
