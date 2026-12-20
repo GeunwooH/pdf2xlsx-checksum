@@ -91,3 +91,14 @@ def test_title_box_note(tmp_path):
     ws = openpyxl.load_workbook(out)["검산"]
     assert ws.cell(row=1, column=14).value == "참고"
     assert [r[13] for r in ws.iter_rows(min_row=2, values_only=True)] == [None, None]
+
+
+def test_templates_build_with_match_formulas(tmp_path):
+    import shutil
+
+    shutil.copy(ROOT / "templates" / "build_templates.py", tmp_path)
+    subprocess.run([sys.executable, str(tmp_path / "build_templates.py")], check=True, capture_output=True)
+    for name, ok_word in (("검산-템플릿.xlsx", "확인 필요"), ("checksum-template-en.xlsx", "CHECK")):
+        ws = openpyxl.load_workbook(tmp_path / name).worksheets[0]
+        assert ws["F2"].value == f'=IF(B2="","",IF(B2=D2,"OK","{ok_word}"))'
+        assert ws["C52"].value == "=SUM(C2:C51)"

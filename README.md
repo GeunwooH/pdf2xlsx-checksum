@@ -74,6 +74,13 @@ pdf2xlsx 입력.pdf 결과.xlsx
 
 `OK`는 "찾아낸 표 상자 안의 PDF 숫자가 하나도 빠지거나 바뀌지 않고 표 안에 들어갔다"는 뜻입니다. 표 상자 밖으로 나간 열까지 보증하지는 않습니다(아래 한계 참고). 셀 위치까지 보증하지는 않으므로, 열이 밀린 곳이 없는지는 열별 합계로 한 번 더 확인하세요.
 
+## 손으로 쓰는 빈 검산 템플릿
+
+PDF가 아닌 CSV·엑셀 취합 작업에도 같은 검산을 하고 싶다면 `templates/`의 빈 템플릿을 쓰세요. 원본마다 행 수와 합계를 적으면 행 수·합계 일치 열이 자동으로 `OK` 또는 `확인 필요`가 됩니다(합계는 소수 둘째 자리까지 비교, 맨 아래에 전체 비교 줄).
+
+- [templates/검산-템플릿.xlsx](templates/검산-템플릿.xlsx) (한국어)
+- [templates/checksum-template-en.xlsx](templates/checksum-template-en.xlsx) (영어)
+
 ## 예제 (공공데이터)
 
 `examples/census-2024-tables.pdf`는 국가데이터처의 「2024년 인구주택총조사 결과」 보도자료(2025-07-29) 중 〈표 1〉 총인구 규모 및 변동 추이, 〈표 2〉 성·연령별 인구가 실린 2쪽을 발췌한 파일입니다. 국가기관이 업무상 작성해 공표한 저작물이며, 출처를 밝혀 그대로 싣습니다.
@@ -159,6 +166,10 @@ It prints `tables=N check_ok=K/N -> out.xlsx`.
 ## The checksum sheet
 
 One row per table: rows/columns, count and sum of numeric cells, count and sum of every number found in the table text, count and sum of the numbers read directly from the PDF inside the table box, a match flag (`OK` or `확인 필요` = "needs review"), per-column sums, and a note column that marks tiny number-free tables as possible title boxes (`제목 상자일 수 있음`). `OK` means no number inside the detected table box was lost or changed. It does not prove every value sits in the right cell; use the column sums against the PDF's total rows for that.
+
+## Blank checksum template
+
+For CSV or spreadsheet merges, `templates/checksum-template-en.xlsx` (and the Korean `templates/검산-템플릿.xlsx`) is a blank checksum sheet: enter rows and totals per source and per result, and the match columns turn `OK` or `CHECK` (totals compared to 2 decimals, plus a grand-total line).
 
 ## Example (public data)
 
