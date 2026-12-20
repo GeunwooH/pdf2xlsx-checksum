@@ -1,0 +1,172 @@
+# pdf2xlsx-checksum
+
+PDF 안의 표를 깔끔한 엑셀(.xlsx)로 옮기고, **옮긴 숫자가 원문과 같은지 확인하는 `검산` 시트**를 함께 만드는 파이썬 스크립트입니다.
+
+[English below](#english)
+
+## 무엇을 하나요
+
+- 표 하나를 시트 하나로 옮깁니다(`T01_p3`처럼 표 번호와 페이지를 시트 이름에 씁니다).
+- 머리글 행과 병합 셀을 엑셀 병합으로 그대로 유지합니다.
+- `1,234`, `-1,234`, `(1,234)`, `△1,234`, `1,234원`, `12.5%`를 엑셀 숫자로 저장합니다. 첫 행(머리글)과 `001` 같은 코드는 글자로 둡니다.
+- 텍스트 PDF는 pdfplumber로 괘선 표를 찾습니다. 텍스트 층이 없는 스캔 PDF는 이미지로 렌더한 뒤 기울기를 보정하고 OCR로 읽습니다(macOS Vision, 없으면 tesseract).
+- `검산` 시트에 표마다 숫자 개수와 합계를 원문과 나란히 적고, 다르면 `확인 필요`로 표시합니다.
+
+## 설치
+
+파이썬 3.10 이상이 필요합니다.
+
+```bash
+git clone https://github.com/GeunwooH/pdf2xlsx-checksum.git
+cd pdf2xlsx-checksum
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+스캔 PDF까지 다루려면 OCR 패키지를 하나 더 설치합니다. 텍스트 PDF만 쓴다면 필요 없습니다.
+
+```bash
+# macOS (권장: 한국어 표 인식이 훨씬 정확합니다)
+.venv/bin/pip install ocrmac
+# 그 밖의 OS: tesseract와 한국어 데이터(kor)를 시스템에 설치한 뒤
+.venv/bin/pip install pytesseract
+```
+
+## 사용법
+
+```bash
+.venv/bin/python pdf2xlsx.py 입력.pdf 결과.xlsx
+.venv/bin/python pdf2xlsx.py 보고서.pdf 결과.xlsx --pages 7-11,20
+.venv/bin/python pdf2xlsx.py 스캔본.pdf 결과.xlsx --ocr force --dpi 300
+```
+
+| 옵션 | 기본값 | 뜻 |
+|---|---|---|
+| `--pages` | 전체 | 변환할 쪽. `1-3,7`처럼 씁니다. |
+| `--ocr` | `auto` | `auto`는 텍스트가 없는 쪽만 OCR, `force`는 모든 쪽 OCR, `off`는 OCR을 쓰지 않습니다. |
+| `--dpi` | `300` | OCR용 렌더 해상도입니다. |
+| `--lang` | `kor+eng` | OCR 언어입니다. |
+
+실행이 끝나면 `tables=2 check_ok=2/2 -> 결과.xlsx`처럼 표 개수와 검산 통과 개수를 출력합니다.
+
+## `검산` 시트 읽는 법
+
+변환 결과의 첫 시트가 `검산`입니다. 표마다 한 행이 있습니다.
+
+| 열 | 뜻 |
+|---|---|
+| 표, 페이지, 방식 | 시트 이름, 원본 쪽 번호, `text`(텍스트 PDF) 또는 `ocr` |
+| 행 수, 열 수 | 엑셀로 옮긴 표의 크기 |
+| 숫자 셀 수, 숫자 셀 합계 | 엑셀에서 숫자형으로 저장된 셀의 개수와 합계 |
+| 표 숫자 토큰 수, 합계 | 엑셀 표 안의 모든 글자에서 찾은 숫자의 개수와 합계(글자로 남은 숫자 포함) |
+| 원문 숫자 수, 합계 | PDF의 같은 표 영역에서 직접 읽은 숫자의 개수와 합계 |
+| 일치 | 표 숫자와 원문 숫자가 개수와 값까지 모두 같으면 `OK`, 하나라도 다르면 `확인 필요` |
+| 열별 합계 | 열마다 숫자 합계. 원본의 합계 행과 대조할 때 씁니다. |
+
+`OK`는 "PDF에 있던 숫자가 하나도 빠지거나 바뀌지 않고 표 안에 들어갔다"는 뜻입니다. 셀 위치까지 보증하지는 않으므로, 열이 밀린 곳이 없는지는 열별 합계로 한 번 더 확인하세요.
+
+## 예제 (공공데이터)
+
+`examples/census-2024-tables.pdf`는 국가데이터처의 「2024년 인구주택총조사 결과」 보도자료(2025-07-29) 중 〈표 1〉 총인구 규모 및 변동 추이, 〈표 2〉 성·연령별 인구가 실린 2쪽을 발췌한 파일입니다. 국가기관이 업무상 작성해 공표한 저작물이며, 출처를 밝혀 그대로 싣습니다.
+
+```bash
+.venv/bin/python pdf2xlsx.py examples/census-2024-tables.pdf census.xlsx
+# tables=2 check_ok=2/2 -> census.xlsx
+```
+
+| 표 | 행×열 | 숫자 셀 | 원문 숫자 | 일치 |
+|---|---|---|---|---|
+| T01_p1 (표 1) | 27×8 | 182 | 182 | OK |
+| T02_p2 (표 2) | 33×14 | 323 | 323 | OK |
+
+## 정확도와 한계
+
+직접 시험한 결과입니다(2026-12). 자세한 표는 [ACCURACY.md](ACCURACY.md)에 있습니다.
+
+- **텍스트 PDF**: 견적서(6쪽), 감사보고서(84쪽), 인구총조사 보도자료(137쪽 중 9쪽)에서 검산이 모두 `OK`였습니다. 숫자 1,136개 중 1,136개가 원문과 같았고, 84쪽 전체 변환에 약 2초가 걸렸습니다.
+- **스캔 PDF는 자동으로 `OK`가 나오지 않습니다.** 원문 텍스트 층이 없어 OCR 결과끼리만 비교하므로, 검산 시트는 항상 `확인 필요`로 표시됩니다. 합성 스캔본(200dpi, 기울기·잡음·흐림)에서는 숫자 118개 중 108개(91.5%), 상태가 좋은 스캔본(300dpi)에서는 114개(96.6%)가 정확했습니다. **스캔본은 사람이 합계 행을 대조해야 합니다.**
+- 스캔 시험은 텍스트 PDF를 이미지로 바꿔 만든 합성 스캔본으로만 했습니다. 실제 팩스나 휴대폰 촬영본은 결과가 더 나쁠 수 있습니다.
+- tesseract는 같은 스캔본에서 표 안 글자를 대부분 깨뜨렸습니다. macOS가 아닌 환경에서는 스캔 품질이 크게 떨어집니다.
+- 괘선이 전혀 없는 표(공백으로만 정렬된 표)는 텍스트 모드에서 찾지 못합니다.
+- 세로 괘선이 없는 하위 열은 행마다 값 개수가 같을 때만 나눕니다. 다르면 한 칸에 두 값이 남습니다.
+- 표 제목을 감싼 상자도 표로 잡혀 별도 시트가 생길 수 있습니다.
+- 머리글 행 안의 금액은 첫 행 규칙 때문에 글자로 남습니다.
+
+## 대신 맡기고 싶다면
+
+PDF가 많거나 스캔본이라 검수가 필요하면 변환과 검수까지 맡아 드립니다.
+
+- 포트폴리오와 사례: https://geunwooh.github.io/data-portfolio/
+- 의뢰(Contra): https://contra.com/s/7ARNssZQ-pdf-tables-to-clean-excel-with-a-checksum-sheet
+
+## 라이선스
+
+MIT. [LICENSE](LICENSE)를 보세요.
+
+---
+
+<a id="english"></a>
+# English
+
+`pdf2xlsx.py` moves tables from a PDF into a clean `.xlsx` and adds a **`검산` (checksum) sheet** that compares the numbers in Excel with the numbers in the PDF.
+
+## What it does
+
+- One sheet per table (`T01_p3` = table 1, page 3). Header rows and merged cells are kept as Excel merges.
+- `1,234`, `-1,234`, `(1,234)`, `△1,234`, `1,234원`, `12.5%` become real Excel numbers. The header row and codes like `001` stay text.
+- Text PDFs: ruled-table detection with pdfplumber. Scanned PDFs (no text layer): render, deskew, OCR (macOS Vision via `ocrmac`, tesseract as fallback).
+
+## Install
+
+Python 3.10+.
+
+```bash
+git clone https://github.com/GeunwooH/pdf2xlsx-checksum.git
+cd pdf2xlsx-checksum
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+# optional, only for scanned PDFs:
+.venv/bin/pip install ocrmac        # macOS (recommended)
+.venv/bin/pip install pytesseract   # elsewhere; needs tesseract + kor data installed
+```
+
+## Usage
+
+```bash
+.venv/bin/python pdf2xlsx.py in.pdf out.xlsx [--pages 1-3,7] [--ocr auto|force|off] [--dpi 300] [--lang kor+eng]
+```
+
+It prints `tables=N check_ok=K/N -> out.xlsx`.
+
+## The checksum sheet
+
+One row per table: rows/columns, count and sum of numeric cells, count and sum of every number found in the table text, count and sum of the numbers read directly from the PDF inside the table box, a match flag (`OK` or `확인 필요` = "needs review"), and per-column sums. `OK` means no number was lost or changed on the way into the table. It does not prove every value sits in the right cell; use the column sums against the PDF's total rows for that.
+
+## Example (public data)
+
+`examples/census-2024-tables.pdf` is two pages (Table 1 and Table 2) from Statistics Korea's "2024 Population and Housing Census" press release (2025-07-29), a public-sector work republished with attribution.
+
+```bash
+.venv/bin/python pdf2xlsx.py examples/census-2024-tables.pdf census.xlsx
+# tables=2 check_ok=2/2 -> census.xlsx   (182 + 323 numbers, all matched)
+```
+
+## Accuracy and limits
+
+Tested 2026-12; details in [ACCURACY.md](ACCURACY.md).
+
+- Text PDFs (a quote, an 84-page audit report, a census press release): every table `OK`, 1,136 of 1,136 numbers matched. 84 pages took about 2 seconds.
+- **Scans never auto-pass.** With no text layer the checksum can only compare OCR with OCR, so every scanned table is flagged for review. On synthetic scans, 108/118 numbers (91.5%) were right at 200 dpi with noise, 114/118 (96.6%) at 300 dpi. A person has to check the totals.
+- Only synthetic scans were tested; real faxes or phone photos may be worse. tesseract failed badly on the same scans, so quality off macOS is much lower.
+- Tables with no ruling lines at all are not detected in text mode. Title boxes can show up as extra sheets. Amounts in the header row stay text.
+
+## Want it done for you?
+
+For a large batch or scans that need checking by a person:
+
+- Portfolio: https://geunwooh.github.io/data-portfolio/
+- Hire on Contra: https://contra.com/s/7ARNssZQ-pdf-tables-to-clean-excel-with-a-checksum-sheet
+
+## License
+
+MIT, see [LICENSE](LICENSE).
