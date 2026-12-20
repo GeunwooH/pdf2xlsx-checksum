@@ -96,6 +96,20 @@ def line_bands(words, ys, tol=3.0):
     return bands
 
 
+def open_side_bbox(page, bbox, min_gap=12):
+    """Widen a table box whose horizontal rules run past it with no outer vertical border
+    (e.g. a row-label column drawn without a left border), so that column is not dropped."""
+    x0, top, x1, bottom = bbox
+    hs = [e for e in page.horizontal_edges if top - 1 <= e["top"] <= bottom + 1 and e["x1"] > x0 + 1 and e["x0"] < x1 - 1]
+    if len(hs) < 2:
+        return bbox
+    lo = min(e["x0"] for e in hs)
+    hi = max(e["x1"] for e in hs)
+    nx0 = lo if x0 - lo >= min_gap else x0
+    nx1 = hi if hi - x1 >= min_gap else x1
+    return (nx0, top, nx1, bottom)
+
+
 def text_tables(page):
     res = []
     for tb in page.find_tables({"vertical_strategy": "lines", "horizontal_strategy": "lines"}):
@@ -105,7 +119,10 @@ def text_tables(page):
         xs, ys = grid_from_cells(cells)
         if len(ys) < 2 or len(xs) < 2:
             continue
-        words = page.crop(tb.bbox, strict=False).extract_words()
+        bbox = open_side_bbox(page, tb.bbox) if len(xs) >= 4 and len(ys) >= 4 else tb.bbox
+        if bbox != tb.bbox:
+            xs = sorted(set(xs) | {bbox[0], bbox[2]})
+        words = page.crop(bbox, strict=False).extract_words()
         if len(xs) == 2:
             grid, merges = columns_from_words(page, tb.bbox, ys)
         else:
@@ -114,7 +131,7 @@ def text_tables(page):
         grid, merges = prune(grid, merges)
         if len(grid) < 2:
             continue
-        res.append({"grid": grid, "merges": merges, "bbox": tb.bbox, "src_words": [w["text"] for w in words], "mode": "text"})
+        res.append({"grid": grid, "merges": merges, "bbox": bbox, "src_words": [w["text"] for w in words], "mode": "text"})
     return res
 
 

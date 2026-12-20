@@ -16,8 +16,8 @@ def test_census_example_matches_source(tmp_path):
     assert "check_ok=2/2" in run.stdout
     rows = list(openpyxl.load_workbook(out)["검산"].iter_rows(min_row=2, values_only=True))
     assert [(r[0], r[5], r[9], r[11]) for r in rows] == [
-        ("T01_p1", 182, 182, "OK"),
-        ("T02_p2", 323, 323, "OK"),
+        ("T01_p1", 206, 206, "OK"),
+        ("T02_p2", 351, 351, "OK"),
     ]
 
 
@@ -32,3 +32,14 @@ def test_parse_number_formats():
     assert parse_number("12.5%") == (0.125, True)
     assert parse_number("001") is None
     assert parse_number("abc") is None
+
+
+def test_row_label_column_without_outer_border_is_kept(tmp_path):
+    out = tmp_path / "census.xlsx"
+    subprocess.run(
+        [sys.executable, str(ROOT / "pdf2xlsx.py"), str(ROOT / "examples" / "census-2024-tables.pdf"), str(out)],
+        check=True, capture_output=True,
+    )
+    ws = openpyxl.load_workbook(out)["T01_p1"]
+    first_col = [r[0] for r in ws.iter_rows(values_only=True)]
+    assert "1949년" in first_col and "2024년R" in first_col
