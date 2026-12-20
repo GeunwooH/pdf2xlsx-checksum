@@ -103,7 +103,7 @@ PDF가 아닌 CSV·엑셀 취합 작업에도 같은 검산을 하고 싶다면 
 
 ## 정확도와 한계
 
-검산이 `OK`인데 행 제목 열이 빠졌던 사례와 고친 과정: [검산이 OK인데 열이 빠졌다](https://geunwooh.github.io/data-portfolio/checksum-ok-but-column-missing.html)
+검산이 `OK`인데 행 제목 열이 빠졌던 사례와 고친 과정: [검산이 OK인데 열이 빠졌다](https://geunwooh.github.io/data-portfolio/checksum-ok-but-column-missing.html). 검산 시트가 무엇을 잡고 무엇을 못 잡는지는 [PDF 표를 엑셀로 옮길 때 검산 시트가 필요한 이유](https://geunwooh.github.io/data-portfolio/why-checksum-sheet.html)에 정리했습니다.
 
 직접 시험한 결과입니다(2026-12). 자세한 표는 [ACCURACY.md](ACCURACY.md)에 있습니다.
 
