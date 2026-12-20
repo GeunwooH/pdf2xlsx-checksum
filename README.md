@@ -63,7 +63,7 @@ python3 -m venv .venv
 | 일치 | 표 숫자와 원문 숫자가 개수와 값까지 모두 같으면 `OK`, 하나라도 다르면 `확인 필요` |
 | 열별 합계 | 열마다 숫자 합계. 원본의 합계 행과 대조할 때 씁니다. |
 
-`OK`는 "PDF에 있던 숫자가 하나도 빠지거나 바뀌지 않고 표 안에 들어갔다"는 뜻입니다. 셀 위치까지 보증하지는 않으므로, 열이 밀린 곳이 없는지는 열별 합계로 한 번 더 확인하세요.
+`OK`는 "찾아낸 표 상자 안의 PDF 숫자가 하나도 빠지거나 바뀌지 않고 표 안에 들어갔다"는 뜻입니다. 표 상자 밖으로 나간 열까지 보증하지는 않습니다(아래 한계 참고). 셀 위치까지 보증하지는 않으므로, 열이 밀린 곳이 없는지는 열별 합계로 한 번 더 확인하세요.
 
 ## 예제 (공공데이터)
 
@@ -79,6 +79,10 @@ python3 -m venv .venv
 | T01_p1 (표 1) | 27×8 | 182 | 182 | OK |
 | T02_p2 (표 2) | 33×14 | 323 | 323 | OK |
 
+![예제의 검산 시트와 첫 표](docs/checksum-sheet.png)
+
+이 예제에는 알려진 한계가 하나 들어 있습니다. 두 표 모두 왼쪽 바깥 테두리가 없어 행 제목 열(`연 도`, `연령`)이 빠지는데, 검산은 여전히 `OK`입니다. 아래 "정확도와 한계"를 보세요.
+
 ## 정확도와 한계
 
 직접 시험한 결과입니다(2026-12). 자세한 표는 [ACCURACY.md](ACCURACY.md)에 있습니다.
@@ -87,6 +91,7 @@ python3 -m venv .venv
 - **스캔 PDF는 자동으로 `OK`가 나오지 않습니다.** 원문 텍스트 층이 없어 OCR 결과끼리만 비교하므로, 검산 시트는 항상 `확인 필요`로 표시됩니다. 합성 스캔본(200dpi, 기울기·잡음·흐림)에서는 숫자 118개 중 108개(91.5%), 상태가 좋은 스캔본(300dpi)에서는 114개(96.6%)가 정확했습니다. **스캔본은 사람이 합계 행을 대조해야 합니다.**
 - 스캔 시험은 텍스트 PDF를 이미지로 바꿔 만든 합성 스캔본으로만 했습니다. 실제 팩스나 휴대폰 촬영본은 결과가 더 나쁠 수 있습니다.
 - tesseract는 같은 스캔본에서 표 안 글자를 대부분 깨뜨렸습니다. macOS가 아닌 환경에서는 스캔 품질이 크게 떨어집니다.
+- **표 바깥쪽 세로 테두리가 없는 열은 빠질 수 있고, 검산은 이를 잡지 못합니다.** 검산은 찾아낸 표 상자 안만 비교하기 때문입니다. 예제의 〈표 1〉은 왼쪽 테두리가 없어 `연 도` 열(1949년~2024년)이 결과에서 빠지고, 〈표 2〉도 왼쪽 `연령` 열이 빠집니다. 그래도 두 표 모두 `OK`로 표시됩니다. 행 제목 열이 있는지 원본과 한 번 대조하세요.
 - 괘선이 전혀 없는 표(공백으로만 정렬된 표)는 텍스트 모드에서 찾지 못합니다.
 - 세로 괘선이 없는 하위 열은 행마다 값 개수가 같을 때만 나눕니다. 다르면 한 칸에 두 값이 남습니다.
 - 표 제목을 감싼 상자도 표로 잡혀 별도 시트가 생길 수 있습니다.
@@ -140,7 +145,7 @@ It prints `tables=N check_ok=K/N -> out.xlsx`.
 
 ## The checksum sheet
 
-One row per table: rows/columns, count and sum of numeric cells, count and sum of every number found in the table text, count and sum of the numbers read directly from the PDF inside the table box, a match flag (`OK` or `확인 필요` = "needs review"), and per-column sums. `OK` means no number was lost or changed on the way into the table. It does not prove every value sits in the right cell; use the column sums against the PDF's total rows for that.
+One row per table: rows/columns, count and sum of numeric cells, count and sum of every number found in the table text, count and sum of the numbers read directly from the PDF inside the table box, a match flag (`OK` or `확인 필요` = "needs review"), and per-column sums. `OK` means no number inside the detected table box was lost or changed. It does not prove every value sits in the right cell; use the column sums against the PDF's total rows for that.
 
 ## Example (public data)
 
@@ -151,6 +156,8 @@ One row per table: rows/columns, count and sum of numeric cells, count and sum o
 # tables=2 check_ok=2/2 -> census.xlsx   (182 + 323 numbers, all matched)
 ```
 
+Known gap shown by this example: both tables have no left outer border, so the row-label column (years / age groups) is dropped while the checksum still says `OK`. See limits below.
+
 ## Accuracy and limits
 
 Tested 2026-12; details in [ACCURACY.md](ACCURACY.md).
@@ -158,6 +165,7 @@ Tested 2026-12; details in [ACCURACY.md](ACCURACY.md).
 - Text PDFs (a quote, an 84-page audit report, a census press release): every table `OK`, 1,136 of 1,136 numbers matched. 84 pages took about 2 seconds.
 - **Scans never auto-pass.** With no text layer the checksum can only compare OCR with OCR, so every scanned table is flagged for review. On synthetic scans, 108/118 numbers (91.5%) were right at 200 dpi with noise, 114/118 (96.6%) at 300 dpi. A person has to check the totals.
 - Only synthetic scans were tested; real faxes or phone photos may be worse. tesseract failed badly on the same scans, so quality off macOS is much lower.
+- **A column outside the table's outer vertical border can be dropped, and the checksum will not notice** (it only compares inside the detected box). In the example, the year column of Table 1 and the age column of Table 2 are missing while both tables still read `OK`. Check row-label columns against the PDF.
 - Tables with no ruling lines at all are not detected in text mode. Title boxes can show up as extra sheets. Amounts in the header row stay text.
 
 ## Want it done for you?
