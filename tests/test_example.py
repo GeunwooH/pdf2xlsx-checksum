@@ -43,3 +43,18 @@ def test_row_label_column_without_outer_border_is_kept(tmp_path):
     ws = openpyxl.load_workbook(out)["T01_p1"]
     first_col = [r[0] for r in ws.iter_rows(values_only=True)]
     assert "1949년" in first_col and "2024년R" in first_col
+
+
+def test_stacked_row_labels_stay_on_their_rows(tmp_path):
+    out = tmp_path / "census.xlsx"
+    subprocess.run(
+        [sys.executable, str(ROOT / "pdf2xlsx.py"), str(ROOT / "examples" / "census-2024-tables.pdf"), str(out)],
+        check=True, capture_output=True,
+    )
+    ws = openpyxl.load_workbook(out)["T02_p2"]
+    first = {}
+    for r in ws.iter_rows(values_only=True):
+        if r[1] and r[1] not in first:
+            first[r[1]] = r[2]
+    assert first["0~9세"] == 3342
+    assert first["90세 이상"] is not None

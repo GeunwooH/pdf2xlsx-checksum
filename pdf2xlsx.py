@@ -197,6 +197,10 @@ def place_words(words, xs, ys, cells):
         filled = [(r, cc) for r in range(R0, R1 + 1) for cc in range(c0, c1) if grid[r][cc]]
         if len(filled) > 1 and (len({cc for _, cc in filled}) > 1 or any(parse_number(t) for r, cc in filled for _, t in grid[r][cc])):
             continue
+        if len({r for r, _ in filled}) > 1 and any(len(t) > 1 for r, cc in filled for _, t in grid[r][cc]) and all(
+            any(parse_number(t) for cc in range(nc) if not c0 <= cc < c1 for _, t in grid[r][cc]) for r, _ in filled
+        ):
+            continue  # stacked row labels, each on its own data row: keep them on separate rows
         if filled:
             parts = [t for r in range(R0, R1 + 1) for cc in range(c0, c1) for t in grid[r][cc]]
             for r in range(R0, R1 + 1):

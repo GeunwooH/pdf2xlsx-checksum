@@ -26,7 +26,7 @@ python3 -m venv .venv
 clone 없이 명령만 설치할 수도 있습니다. 설치하면 `pdf2xlsx` 명령이 생깁니다.
 
 ```bash
-pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.1"
+pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.2"
 pdf2xlsx 입력.pdf 결과.xlsx
 ```
 
@@ -99,7 +99,6 @@ pdf2xlsx 입력.pdf 결과.xlsx
 - 스캔 시험은 텍스트 PDF를 이미지로 바꿔 만든 합성 스캔본으로만 했습니다. 실제 팩스나 휴대폰 촬영본은 결과가 더 나쁠 수 있습니다.
 - tesseract는 같은 스캔본에서 표 안 글자를 대부분 깨뜨렸습니다. macOS가 아닌 환경에서는 스캔 품질이 크게 떨어집니다.
 - 바깥 세로 테두리가 없는 열은 가로 괘선이 그 열까지 이어질 때만 살립니다. 가로 괘선도 없이 글자만 표 밖에 있는 열은 빠질 수 있고, 검산은 찾아낸 표 상자 안만 비교하므로 이를 잡지 못합니다. 행 제목 열이 있는지 원본과 한 번 대조하세요.
-- 표 2의 `연령` 열처럼 한 칸에 행 제목 여러 개가 세로로 쌓인 경우, 행 제목이 첫 칸 하나에 이어 붙습니다.
 - 괘선이 전혀 없는 표(공백으로만 정렬된 표)는 텍스트 모드에서 찾지 못합니다.
 - 세로 괘선이 없는 하위 열은 행마다 값 개수가 같을 때만 나눕니다. 다르면 한 칸에 두 값이 남습니다.
 - 표 제목을 감싼 상자도 표로 잡혀 별도 시트가 생길 수 있습니다.
@@ -139,7 +138,7 @@ cd pdf2xlsx-checksum
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 # or install just the command (gives you `pdf2xlsx`):
-#   pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.1"
+#   pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.2"
 # optional, only for scanned PDFs:
 .venv/bin/pip install ocrmac        # macOS (recommended)
 .venv/bin/pip install pytesseract   # elsewhere; needs tesseract + kor data installed
@@ -175,7 +174,7 @@ Tested 2026-12; details in [ACCURACY.md](ACCURACY.md).
 - Text PDFs (a quote, an 84-page audit report, a census press release): every table `OK`, 1,136 of 1,136 numbers matched. 84 pages took about 2 seconds.
 - **Scans never auto-pass.** With no text layer the checksum can only compare OCR with OCR, so every scanned table is flagged for review. On synthetic scans, 108/118 numbers (91.5%) were right at 200 dpi with noise, 114/118 (96.6%) at 300 dpi. A person has to check the totals.
 - Only synthetic scans were tested; real faxes or phone photos may be worse. tesseract failed badly on the same scans, so quality off macOS is much lower.
-- A column with no outer vertical border is kept only when the horizontal rules extend over it. Text outside any rule can be dropped, and the checksum will not notice (it compares inside the detected box only). Stacked row labels in one cell (Table 2's age groups) end up joined in one cell.
+- A column with no outer vertical border is kept only when the horizontal rules extend over it. Text outside any rule can be dropped, and the checksum will not notice (it compares inside the detected box only).
 - Tables with no ruling lines at all are not detected in text mode. Title boxes can show up as extra sheets. Amounts in the header row stay text.
 
 ## Want it done for you?
