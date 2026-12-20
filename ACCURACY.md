@@ -9,7 +9,7 @@ macOS(Apple Silicon), Python 3.12, `ocrmac` 설치 상태에서 시험했습니�
 | 2 | 다중 페이지 재무표 | DART 공시 감사보고서(84쪽) | 6~11쪽 / 전체 | 13 / 104 | 13/13 / 104/104 | 재무상태표 등 숫자 246개 중 246개가 원문과 일치, 243개 숫자 셀 | 0.4초 / 2.0초 |
 | 3 | 스캔 표(나쁨) | 2번의 7~8쪽을 이미지로 만든 합성 스캔본(200dpi, 0.6° 기울기, 잡음 σ=12, 흐림) | 전체 | 2 | 0/2 (확인 필요) | 정답 숫자 118개 중 108개 정확(재현율 91.5%, 정밀도 95.6%) | 2.1초 |
 | 3b | 스캔 표(양호) | 같은 쪽, 300dpi, 잡음 σ=6 | 전체 | 2 | 0/2 (확인 필요) | 118개 중 114개 정확(재현율 96.6%, 정밀도 97.4%) | 2.1초 |
-| 4 | 병합 셀 표 | 국가데이터처 2024 인구주택총조사 보도자료(137쪽) | 12~20쪽 | 7 | 7/7 | 숫자 846개 중 846개 일치, 843개 숫자 셀, 병합 42개 유지 | 2.4초 |
+| 4 | 병합 셀 표 | 국가데이터처 2024 인구주택총조사 보도자료(137쪽) | 12~20쪽 | 7 | 7/7 | 숫자 902개 중 902개 일치, 899개 숫자 셀 (v0.1.7; v0.1.0은 행 제목 열이 빠진 채 846/846) | 2.4초 |
 
 ## 실패와 한계 (그대로 적음)
 
@@ -29,4 +29,4 @@ macOS(Apple Silicon), Python 3.12, `ocrmac` 설치 상태에서 시험했습니�
 
 # Accuracy log (English summary)
 
-Text PDFs: every table matched (44 + 246 + 846 = 1,136 of 1,136 numbers). Synthetic scans: 91.5% (200 dpi, noisy) and 96.6% (300 dpi) of 118 numbers correct, always flagged for review. Only synthetic scans were tested; tesseract failed on them, so non-macOS scan quality is much lower. Unruled tables, sub-columns without vertical lines, title boxes and amounts in header rows are known weak spots (see the Korean list above).
+Text PDFs: every table matched (44 + 246 + 902 = 1,192 of 1,192 on v0.1.7 numbers). Synthetic scans: 91.5% (200 dpi, noisy) and 96.6% (300 dpi) of 118 numbers correct, always flagged for review. Only synthetic scans were tested; tesseract failed on them, so non-macOS scan quality is much lower. Unruled tables, sub-columns without vertical lines, title boxes and amounts in header rows are known weak spots (see the Korean list above).

@@ -105,7 +105,7 @@ PDF가 아닌 CSV·엑셀 취합 작업에도 같은 검산을 하고 싶다면 
 
 직접 시험한 결과입니다(2026-12). 자세한 표는 [ACCURACY.md](ACCURACY.md)에 있습니다.
 
-- **텍스트 PDF**: 견적서(6쪽), 감사보고서(84쪽), 인구총조사 보도자료(137쪽 중 9쪽)에서 검산이 모두 `OK`였습니다. 숫자 1,136개 중 1,136개가 원문과 같았고, 84쪽 전체 변환에 약 2초가 걸렸습니다.
+- **텍스트 PDF**: 견적서(6쪽), 감사보고서(84쪽), 인구총조사 보도자료(137쪽 중 9쪽)에서 검산이 모두 `OK`였습니다. 숫자 1,192개 중 1,192개가 원문과 같았고(v0.1.7 기준), 84쪽 전체 변환에 약 2초가 걸렸습니다.
 - **스캔 PDF는 자동으로 `OK`가 나오지 않습니다.** 원문 텍스트 층이 없어 OCR 결과끼리만 비교하므로, 검산 시트는 항상 `확인 필요`로 표시됩니다. 합성 스캔본(200dpi, 기울기·잡음·흐림)에서는 숫자 118개 중 108개(91.5%), 상태가 좋은 스캔본(300dpi)에서는 114개(96.6%)가 정확했습니다. **스캔본은 사람이 합계 행을 대조해야 합니다.**
 - 스캔 시험은 텍스트 PDF를 이미지로 바꿔 만든 합성 스캔본으로만 했습니다. 실제 팩스나 휴대폰 촬영본은 결과가 더 나쁠 수 있습니다.
 - tesseract는 같은 스캔본에서 표 안 글자를 대부분 깨뜨렸습니다. macOS가 아닌 환경에서는 스캔 품질이 크게 떨어집니다.
@@ -190,7 +190,7 @@ Write-up of a case where the checksum said OK while a column was missing: [The c
 
 Tested 2026-12; details in [ACCURACY.md](ACCURACY.md).
 
-- Text PDFs (a quote, an 84-page audit report, a census press release): every table `OK`, 1,136 of 1,136 numbers matched. 84 pages took about 2 seconds.
+- Text PDFs (a quote, an 84-page audit report, a census press release): every table `OK`, 1,192 of 1,192 numbers matched (v0.1.7). 84 pages took about 2 seconds.
 - **Scans never auto-pass.** With no text layer the checksum can only compare OCR with OCR, so every scanned table is flagged for review. On synthetic scans, 108/118 numbers (91.5%) were right at 200 dpi with noise, 114/118 (96.6%) at 300 dpi. A person has to check the totals.
 - Only synthetic scans were tested; real faxes or phone photos may be worse. tesseract failed badly on the same scans, so quality off macOS is much lower.
 - A column with no outer vertical border is kept only when the horizontal rules extend over it. Text outside any rule can be dropped, and the checksum will not notice (it compares inside the detected box only).
