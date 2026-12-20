@@ -23,6 +23,13 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
+clone 없이 명령만 설치할 수도 있습니다. 설치하면 `pdf2xlsx` 명령이 생깁니다.
+
+```bash
+pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.0"
+pdf2xlsx 입력.pdf 결과.xlsx
+```
+
 스캔 PDF까지 다루려면 OCR 패키지를 하나 더 설치합니다. 텍스트 PDF만 쓴다면 필요 없습니다.
 
 ```bash
@@ -130,6 +137,8 @@ git clone https://github.com/GeunwooH/pdf2xlsx-checksum.git
 cd pdf2xlsx-checksum
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
+# or install just the command (gives you `pdf2xlsx`):
+#   pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.0"
 # optional, only for scanned PDFs:
 .venv/bin/pip install ocrmac        # macOS (recommended)
 .venv/bin/pip install pytesseract   # elsewhere; needs tesseract + kor data installed
