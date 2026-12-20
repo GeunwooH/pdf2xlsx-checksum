@@ -58,3 +58,18 @@ def test_stacked_row_labels_stay_on_their_rows(tmp_path):
             first[r[1]] = r[2]
     assert first["0~9세"] == 3342
     assert first["90세 이상"] is not None
+
+
+def test_single_sheet_stacks_tables_and_keeps_counts(tmp_path):
+    out = tmp_path / "one.xlsx"
+    subprocess.run(
+        [sys.executable, str(ROOT / "pdf2xlsx.py"), str(ROOT / "examples" / "census-2024-tables.pdf"), str(out), "--single-sheet"],
+        check=True, capture_output=True,
+    )
+    wb = openpyxl.load_workbook(out)
+    assert wb.sheetnames == ["검산", "표"]
+    ws = wb["표"]
+    numbers = sum(isinstance(v, (int, float)) for row in ws.iter_rows(values_only=True) for v in row)
+    assert numbers == 206 + 351
+    first_col = [r[0] for r in ws.iter_rows(values_only=True)]
+    assert "T01_p1 (1쪽)" in first_col and "T02_p2 (2쪽)" in first_col

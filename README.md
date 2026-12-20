@@ -26,7 +26,7 @@ python3 -m venv .venv
 clone 없이 명령만 설치할 수도 있습니다. 설치하면 `pdf2xlsx` 명령이 생깁니다.
 
 ```bash
-pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.3"
+pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.4"
 pdf2xlsx 입력.pdf 결과.xlsx
 ```
 
@@ -53,6 +53,7 @@ pdf2xlsx 입력.pdf 결과.xlsx
 | `--ocr` | `auto` | `auto`는 텍스트가 없는 쪽만 OCR, `force`는 모든 쪽 OCR, `off`는 OCR을 쓰지 않습니다. |
 | `--dpi` | `300` | OCR용 렌더 해상도입니다. |
 | `--lang` | `kor+eng` | OCR 언어입니다. |
+| `--single-sheet` | 꺼짐 | 모든 표를 `표` 시트 하나에 위아래로 이어 붙입니다. 표마다 `T01_p3 (3쪽)` 같은 제목 행이 들어갑니다. 검산 시트는 그대로입니다. |
 
 실행이 끝나면 `tables=2 check_ok=2/2 -> 결과.xlsx`처럼 표 개수와 검산 통과 개수를 출력합니다.
 
@@ -138,7 +139,7 @@ cd pdf2xlsx-checksum
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 # or install just the command (gives you `pdf2xlsx`):
-#   pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.3"
+#   pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.4"
 # optional, only for scanned PDFs:
 .venv/bin/pip install ocrmac        # macOS (recommended)
 .venv/bin/pip install pytesseract   # elsewhere; needs tesseract + kor data installed
@@ -147,8 +148,10 @@ python3 -m venv .venv
 ## Usage
 
 ```bash
-.venv/bin/python pdf2xlsx.py in.pdf out.xlsx [--pages 1-3,7] [--ocr auto|force|off] [--dpi 300] [--lang kor+eng]
+.venv/bin/python pdf2xlsx.py in.pdf out.xlsx [--pages 1-3,7] [--ocr auto|force|off] [--dpi 300] [--lang kor+eng] [--single-sheet]
 ```
+
+`--single-sheet` stacks every table into one sheet named `표`, each under a `T01_p3 (3쪽)` title row. The checksum sheet is the same.
 
 It prints `tables=N check_ok=K/N -> out.xlsx`.
 

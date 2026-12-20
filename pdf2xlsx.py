@@ -405,12 +405,12 @@ BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 HEAD = PatternFill("solid", fgColor="E8EEF7")
 
 
-def write_table(ws, t):
+def write_table(ws, t, top=1):
     nums, colsum = [], {}
-    for r, row in enumerate(t["grid"], start=1):
+    for r, row in enumerate(t["grid"], start=top):
         for c, val in enumerate(row, start=1):
             cell = ws.cell(row=r, column=c)
-            p = parse_number(val) if r > 1 else None
+            p = parse_number(val) if r > top else None
             if p:
                 cell.value = p[0]
                 cell.number_format = "0.0%" if p[1] else ("#,##0" if isinstance(p[0], int) else "#,##0.##")
@@ -421,15 +421,17 @@ def write_table(ws, t):
                 cell.value = val or None
             cell.border = BORDER
             cell.alignment = Alignment(wrap_text=True, vertical="center")
-            if r == 1:
+            if r == top:
                 cell.font = Font(bold=True)
                 cell.fill = HEAD
     for r0, c0, r1, c1 in t["merges"]:
-        ws.merge_cells(start_row=r0 + 1, start_column=c0 + 1, end_row=r1 + 1, end_column=c1 + 1)
+        ws.merge_cells(start_row=r0 + top, start_column=c0 + 1, end_row=r1 + top, end_column=c1 + 1)
     for c in range(1, len(t["grid"][0]) + 1):
         width = max((len(str(row[c - 1] or "")) for row in t["grid"]), default=8)
-        ws.column_dimensions[get_column_letter(c)].width = min(max(8, width * 1.6), 60)
-    ws.freeze_panes = "A2"
+        letter = get_column_letter(c)
+        ws.column_dimensions[letter].width = max(ws.column_dimensions[letter].width or 0, min(max(8, width * 1.6), 60))
+    if top == 1:
+        ws.freeze_panes = "A2"
     return nums, colsum
 
 
@@ -451,6 +453,7 @@ def main():
     ap.add_argument("--pages")
     ap.add_argument("--dpi", type=int, default=300)
     ap.add_argument("--lang", default="kor+eng")
+    ap.add_argument("--single-sheet", action="store_true", help="stack every table into one sheet named '표' instead of one sheet per table")
     a = ap.parse_args()
 
     found = []
@@ -476,15 +479,24 @@ def main():
         c.font = Font(bold=True)
         c.fill = HEAD
     allok = 0
+    stacked = wb.create_sheet("표") if a.single_sheet else None
+    next_row = 1
     for i, t in enumerate(found, start=1):
-        ws = wb.create_sheet(f"T{i:02d}_p{t['page']}")
-        nums, colsum = write_table(ws, t)
+        name = f"T{i:02d}_p{t['page']}"
+        if stacked is None:
+            ws = wb.create_sheet(name)
+            nums, colsum = write_table(ws, t)
+        else:
+            ws = stacked
+            ws.cell(row=next_row, column=1, value=f"{name} ({t['page']}쪽)").font = Font(bold=True, color="217346")
+            nums, colsum = write_table(ws, t, top=next_row + 1)
+            next_row += len(t["grid"]) + 3
         src_vals = numeric_tokens(t["src_words"])
         grid_vals = numeric_tokens(" ".join(v or "" for row in t["grid"] for v in row).split())
         ok = Counter(grid_vals) == Counter(src_vals)
         allok += ok
         chk.append([
-            ws.title, t["page"], t["mode"], len(t["grid"]), len(t["grid"][0]), len(nums), round(sum(nums), 6),
+            name, t["page"], t["mode"], len(t["grid"]), len(t["grid"][0]), len(nums), round(sum(nums), 6),
             len(grid_vals), round(sum(grid_vals), 6), len(src_vals), round(sum(src_vals), 6), "OK" if ok else "확인 필요",
             "; ".join(f"{get_column_letter(c)}={round(v, 6):,}" for c, v in sorted(colsum.items())),
         ])
