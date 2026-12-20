@@ -108,3 +108,11 @@ def test_shipped_templates_are_committed():
     for name in ("checksum-template-ko.xlsx", "checksum-template-en.xlsx"):
         ws = openpyxl.load_workbook(ROOT / "templates" / name).worksheets[0]
         assert ws["G52"].value.startswith("=IF(ROUND(C52,2)=ROUND(E52,2)")
+
+
+def test_version_matches_package_metadata():
+    import re as _re
+
+    out = subprocess.run([sys.executable, str(ROOT / "pdf2xlsx.py"), "--version"], capture_output=True, text=True, check=True).stdout
+    meta = _re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(), _re.M).group(1)
+    assert out.strip() == f"pdf2xlsx {meta}"

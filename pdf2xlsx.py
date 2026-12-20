@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """pdf2xlsx: PDF tables -> clean .xlsx with a checksum sheet (MIT License).
 
-usage: pdf2xlsx.py IN.pdf OUT.xlsx [--ocr auto|force|off] [--pages 1-3,7] [--dpi 300]
+usage: pdf2xlsx.py IN.pdf OUT.xlsx [--ocr auto|force|off] [--pages 1-3,7] [--dpi 300] [--single-sheet]
 
 - one sheet per table (T01_p3 ...), header row kept, merged cells kept as Excel merges
 - numbers typed as numbers: 1,234 / -1,234 / (1,234) / △1,234 / 1,234원 / 12.5%
@@ -20,6 +20,8 @@ import numpy as np
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill, Border, Side
 from openpyxl.utils import get_column_letter
+
+__version__ = "0.1.7"
 
 NUM_RE = re.compile(r"^(?P<neg>[-−△▲(]?)\s*(?P<cur>[₩$]?)\s*(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?P<close>\)?)\s*(?P<unit>%|원|천원|백만원)?$")
 
@@ -451,13 +453,14 @@ def parse_pages(spec, n):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("pdf")
-    ap.add_argument("xlsx")
-    ap.add_argument("--ocr", choices=["auto", "force", "off"], default="auto")
-    ap.add_argument("--pages")
-    ap.add_argument("--dpi", type=int, default=300)
-    ap.add_argument("--lang", default="kor+eng")
+    ap = argparse.ArgumentParser(prog="pdf2xlsx", description="PDF tables to Excel with a checksum sheet (검산).")
+    ap.add_argument("pdf", help="input PDF")
+    ap.add_argument("xlsx", help="output .xlsx")
+    ap.add_argument("--ocr", choices=["auto", "force", "off"], default="auto", help="auto: OCR only pages without text (default)")
+    ap.add_argument("--pages", help="pages to convert, e.g. 1-3,7 (default: all)")
+    ap.add_argument("--dpi", type=int, default=300, help="render resolution for OCR (default: 300)")
+    ap.add_argument("--lang", default="kor+eng", help="OCR language (default: kor+eng)")
+    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     ap.add_argument("--single-sheet", action="store_true", help="stack every table into one sheet named '표' instead of one sheet per table")
     a = ap.parse_args()
 
