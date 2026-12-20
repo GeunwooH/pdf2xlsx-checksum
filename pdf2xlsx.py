@@ -197,7 +197,7 @@ def place_words(words, xs, ys, cells):
         filled = [(r, cc) for r in range(R0, R1 + 1) for cc in range(c0, c1) if grid[r][cc]]
         if len(filled) > 1 and (len({cc for _, cc in filled}) > 1 or any(parse_number(t) for r, cc in filled for _, t in grid[r][cc])):
             continue
-        label_rows = {r for r, cc in filled if any(len(t) > 1 for _, t in grid[r][cc])}
+        label_rows = {r for r, cc in filled if sum(len(t) for _, t in grid[r][cc]) > 1}
         if len(label_rows) > 1 and all(
             any(parse_number(t) for cc in range(nc) if not c0 <= cc < c1 for _, t in grid[r][cc]) for r in label_rows
         ):
