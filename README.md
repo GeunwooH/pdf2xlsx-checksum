@@ -4,7 +4,7 @@ PDF 안의 표를 깔끔한 엑셀(.xlsx)로 옮기고, **옮긴 숫자가 원�
 
 [English below](#english)
 
-**설치 없이 해 보기:** [브라우저 데모](https://geunwooh.github.io/data-portfolio/demo/)에 PDF를 끌어다 놓으면 같은 코드가 브라우저 안(Pyodide)에서 돌아 검산 시트가 붙은 .xlsx를 내려받을 수 있습니다. 파일은 어떤 서버에도 올라가지 않습니다. 스캔본 OCR은 데모에 없으므로 아래 명령줄 도구를 쓰세요.
+**설치 없이 해 보기:** [브라우저 데모](https://geunwooh.github.io/data-portfolio/demo/)에 PDF를 끌어다 놓으면 같은 코드가 브라우저 안(Pyodide)에서 돌아 검산 시트가 붙은 .xlsx를 내려받을 수 있습니다. 파일은 어떤 서버에도 올라가지 않습니다. PDF가 없어도 "공개 예제로 바로 변환" 버튼 한 번으로 이 저장소의 예제 결과와 검산을 볼 수 있습니다. 스캔본 OCR은 데모에 없으므로 아래 명령줄 도구를 쓰세요.
 
 ## 무엇을 하나요
 
@@ -137,7 +137,7 @@ MIT. [LICENSE](LICENSE)를 보세요.
 
 `pdf2xlsx.py` moves tables from a PDF into a clean `.xlsx` and adds a **`검산` (checksum) sheet** that compares the numbers in Excel with the numbers in the PDF.
 
-**Try it without installing:** drop a PDF into the [browser demo](https://geunwooh.github.io/data-portfolio/demo/); the same code runs inside your browser (Pyodide) and nothing is uploaded. OCR for scanned PDFs is only in the command-line tool.
+**Try it without installing:** drop a PDF into the [browser demo](https://geunwooh.github.io/data-portfolio/demo/); the same code runs inside your browser (Pyodide) and nothing is uploaded. No PDF at hand? One click on the sample button converts this repo's public example and shows the checksum result. OCR for scanned PDFs is only in the command-line tool.
 
 ## What it does
 
