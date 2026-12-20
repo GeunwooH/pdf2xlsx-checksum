@@ -4,6 +4,8 @@ PDF 안의 표를 깔끔한 엑셀(.xlsx)로 옮기고, **옮긴 숫자가 원�
 
 [English below](#english)
 
+**설치 없이 해 보기:** [브라우저 데모](https://geunwooh.github.io/data-portfolio/demo/)에 PDF를 끌어다 놓으면 같은 코드가 브라우저 안(Pyodide)에서 돌아 검산 시트가 붙은 .xlsx를 내려받을 수 있습니다. 파일은 어떤 서버에도 올라가지 않습니다. 스캔본 OCR은 데모에 없으므로 아래 명령줄 도구를 쓰세요.
+
 ## 무엇을 하나요
 
 - 표 하나를 시트 하나로 옮깁니다(`T01_p3`처럼 표 번호와 페이지를 시트 이름에 씁니다).
@@ -134,6 +136,8 @@ MIT. [LICENSE](LICENSE)를 보세요.
 # English
 
 `pdf2xlsx.py` moves tables from a PDF into a clean `.xlsx` and adds a **`검산` (checksum) sheet** that compares the numbers in Excel with the numbers in the PDF.
+
+**Try it without installing:** drop a PDF into the [browser demo](https://geunwooh.github.io/data-portfolio/demo/); the same code runs inside your browser (Pyodide) and nothing is uploaded. OCR for scanned PDFs is only in the command-line tool.
 
 ## What it does
 
