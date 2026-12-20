@@ -98,13 +98,13 @@ def test_templates_build_with_match_formulas(tmp_path):
 
     shutil.copy(ROOT / "templates" / "build_templates.py", tmp_path)
     subprocess.run([sys.executable, str(tmp_path / "build_templates.py")], check=True, capture_output=True)
-    for name, ok_word in (("검산-템플릿.xlsx", "확인 필요"), ("checksum-template-en.xlsx", "CHECK")):
+    for name, ok_word in (("checksum-template-ko.xlsx", "확인 필요"), ("checksum-template-en.xlsx", "CHECK")):
         ws = openpyxl.load_workbook(tmp_path / name).worksheets[0]
         assert ws["F2"].value == f'=IF(B2="","",IF(B2=D2,"OK","{ok_word}"))'
         assert ws["C52"].value == "=SUM(C2:C51)"
 
 
 def test_shipped_templates_are_committed():
-    for name in ("검산-템플릿.xlsx", "checksum-template-en.xlsx"):
+    for name in ("checksum-template-ko.xlsx", "checksum-template-en.xlsx"):
         ws = openpyxl.load_workbook(ROOT / "templates" / name).worksheets[0]
         assert ws["G52"].value.startswith("=IF(ROUND(C52,2)=ROUND(E52,2)")

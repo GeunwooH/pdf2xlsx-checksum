@@ -78,7 +78,7 @@ pdf2xlsx 입력.pdf 결과.xlsx
 
 PDF가 아닌 CSV·엑셀 취합 작업에도 같은 검산을 하고 싶다면 `templates/`의 빈 템플릿을 쓰세요. 원본마다 행 수와 합계를 적으면 행 수·합계 일치 열이 자동으로 `OK` 또는 `확인 필요`가 됩니다(합계는 소수 둘째 자리까지 비교, 맨 아래에 전체 비교 줄).
 
-- [templates/검산-템플릿.xlsx](templates/검산-템플릿.xlsx) (한국어)
+- [templates/checksum-template-ko.xlsx](templates/checksum-template-ko.xlsx) (한국어)
 - [templates/checksum-template-en.xlsx](templates/checksum-template-en.xlsx) (영어)
 
 ## 예제 (공공데이터)
@@ -169,7 +169,7 @@ One row per table: rows/columns, count and sum of numeric cells, count and sum o
 
 ## Blank checksum template
 
-For CSV or spreadsheet merges, `templates/checksum-template-en.xlsx` (and the Korean `templates/검산-템플릿.xlsx`) is a blank checksum sheet: enter rows and totals per source and per result, and the match columns turn `OK` or `CHECK` (totals compared to 2 decimals, plus a grand-total line).
+For CSV or spreadsheet merges, `templates/checksum-template-en.xlsx` (and the Korean `templates/checksum-template-ko.xlsx`) is a blank checksum sheet: enter rows and totals per source and per result, and the match columns turn `OK` or `CHECK` (totals compared to 2 decimals, plus a grand-total line).
 
 ## Example (public data)
 

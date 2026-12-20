@@ -18,7 +18,7 @@ ROWS = 50
 
 TEXT = {
     "ko": {
-        "file": "검산-템플릿.xlsx",
+        "file": "checksum-template-ko.xlsx",
         "sheet": "검산",
         "head": ["원본 (파일 / 쪽 / 표)", "원본 행 수", "원본 합계", "결과 행 수", "결과 합계", "행 수 일치", "합계 일치"],
         "ok": "OK",
