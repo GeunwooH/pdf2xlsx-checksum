@@ -435,6 +435,11 @@ def write_table(ws, t, top=1):
     return nums, colsum
 
 
+def looks_like_title_box(grid, nums):
+    """A tiny table with no numeric cells is usually a boxed title (e.g. a statement header), not data."""
+    return not nums and len(grid) <= 4 and len(grid[0]) <= 3
+
+
 def parse_pages(spec, n):
     if not spec:
         return list(range(n))
@@ -474,7 +479,7 @@ def main():
     wb = Workbook()
     chk = wb.active
     chk.title = "검산"
-    chk.append(["표", "페이지", "방식", "행 수", "열 수", "숫자 셀 수", "숫자 셀 합계", "표 숫자 토큰 수", "표 숫자 토큰 합계", "원문 숫자 수", "원문 숫자 합계", "일치", "열별 합계"])
+    chk.append(["표", "페이지", "방식", "행 수", "열 수", "숫자 셀 수", "숫자 셀 합계", "표 숫자 토큰 수", "표 숫자 토큰 합계", "원문 숫자 수", "원문 숫자 합계", "일치", "열별 합계", "참고"])
     for c in chk[1]:
         c.font = Font(bold=True)
         c.fill = HEAD
@@ -495,12 +500,14 @@ def main():
         grid_vals = numeric_tokens(" ".join(v or "" for row in t["grid"] for v in row).split())
         ok = Counter(grid_vals) == Counter(src_vals)
         allok += ok
+        note = "제목 상자일 수 있음" if looks_like_title_box(t["grid"], nums) else ""
         chk.append([
             name, t["page"], t["mode"], len(t["grid"]), len(t["grid"][0]), len(nums), round(sum(nums), 6),
             len(grid_vals), round(sum(grid_vals), 6), len(src_vals), round(sum(src_vals), 6), "OK" if ok else "확인 필요",
             "; ".join(f"{get_column_letter(c)}={round(v, 6):,}" for c, v in sorted(colsum.items())),
+            note,
         ])
-    for col, w in zip("ABCDEFGHIJKLM", [12, 7, 6, 6, 6, 9, 16, 9, 16, 9, 16, 9, 60]):
+    for col, w in zip("ABCDEFGHIJKLMN", [12, 7, 6, 6, 6, 9, 16, 9, 16, 9, 16, 9, 60, 18]):
         chk.column_dimensions[col].width = w
     wb.save(a.xlsx)
     print(f"tables={len(found)} check_ok={allok}/{len(found)} -> {a.xlsx}")

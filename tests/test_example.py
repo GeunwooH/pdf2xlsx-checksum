@@ -73,3 +73,21 @@ def test_single_sheet_stacks_tables_and_keeps_counts(tmp_path):
     assert numbers == 206 + 351
     first_col = [r[0] for r in ws.iter_rows(values_only=True)]
     assert "T01_p1 (1쪽)" in first_col and "T02_p2 (2쪽)" in first_col
+
+
+def test_title_box_note(tmp_path):
+    sys.path.insert(0, str(ROOT))
+    from pdf2xlsx import looks_like_title_box
+
+    header_box = [["재 무", "상 태 표"], ["제 26(당) 기", "2025년 12월 31일 현재"], ["브이피 주식회사", "(단위 : 원)"]]
+    assert looks_like_title_box(header_box, [])
+    assert not looks_like_title_box(header_box, [1970299621])
+
+    out = tmp_path / "census.xlsx"
+    subprocess.run(
+        [sys.executable, str(ROOT / "pdf2xlsx.py"), str(ROOT / "examples" / "census-2024-tables.pdf"), str(out)],
+        check=True, capture_output=True,
+    )
+    ws = openpyxl.load_workbook(out)["검산"]
+    assert ws.cell(row=1, column=14).value == "참고"
+    assert [r[13] for r in ws.iter_rows(min_row=2, values_only=True)] == [None, None]

@@ -26,7 +26,7 @@ python3 -m venv .venv
 clone 없이 명령만 설치할 수도 있습니다. 설치하면 `pdf2xlsx` 명령이 생깁니다.
 
 ```bash
-pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.4"
+pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.5"
 pdf2xlsx 입력.pdf 결과.xlsx
 ```
 
@@ -70,6 +70,7 @@ pdf2xlsx 입력.pdf 결과.xlsx
 | 원문 숫자 수, 합계 | PDF의 같은 표 영역에서 직접 읽은 숫자의 개수와 합계 |
 | 일치 | 표 숫자와 원문 숫자가 개수와 값까지 모두 같으면 `OK`, 하나라도 다르면 `확인 필요` |
 | 열별 합계 | 열마다 숫자 합계. 원본의 합계 행과 대조할 때 씁니다. |
+| 참고 | 숫자가 하나도 없는 4행×3열 이하의 작은 표에 `제목 상자일 수 있음`을 적습니다. 재무제표 머리 상자처럼 표가 아닌 상자를 지울 때 참고하세요. |
 
 `OK`는 "찾아낸 표 상자 안의 PDF 숫자가 하나도 빠지거나 바뀌지 않고 표 안에 들어갔다"는 뜻입니다. 표 상자 밖으로 나간 열까지 보증하지는 않습니다(아래 한계 참고). 셀 위치까지 보증하지는 않으므로, 열이 밀린 곳이 없는지는 열별 합계로 한 번 더 확인하세요.
 
@@ -102,7 +103,7 @@ pdf2xlsx 입력.pdf 결과.xlsx
 - 바깥 세로 테두리가 없는 열은 가로 괘선이 그 열까지 이어질 때만 살립니다. 가로 괘선도 없이 글자만 표 밖에 있는 열은 빠질 수 있고, 검산은 찾아낸 표 상자 안만 비교하므로 이를 잡지 못합니다. 행 제목 열이 있는지 원본과 한 번 대조하세요.
 - 괘선이 전혀 없는 표(공백으로만 정렬된 표)는 텍스트 모드에서 찾지 못합니다.
 - 세로 괘선이 없는 하위 열은 행마다 값 개수가 같을 때만 나눕니다. 다르면 한 칸에 두 값이 남습니다.
-- 표 제목을 감싼 상자도 표로 잡혀 별도 시트가 생길 수 있습니다.
+- 표 제목을 감싼 상자도 표로 잡혀 별도 시트가 생길 수 있습니다. 이런 시트는 검산 시트 `참고` 열에 `제목 상자일 수 있음`으로 표시됩니다.
 - 머리글 행 안의 금액은 첫 행 규칙 때문에 글자로 남습니다.
 
 ## 대신 맡기고 싶다면
@@ -139,7 +140,7 @@ cd pdf2xlsx-checksum
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 # or install just the command (gives you `pdf2xlsx`):
-#   pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.4"
+#   pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.5"
 # optional, only for scanned PDFs:
 .venv/bin/pip install ocrmac        # macOS (recommended)
 .venv/bin/pip install pytesseract   # elsewhere; needs tesseract + kor data installed
@@ -157,7 +158,7 @@ It prints `tables=N check_ok=K/N -> out.xlsx`.
 
 ## The checksum sheet
 
-One row per table: rows/columns, count and sum of numeric cells, count and sum of every number found in the table text, count and sum of the numbers read directly from the PDF inside the table box, a match flag (`OK` or `확인 필요` = "needs review"), and per-column sums. `OK` means no number inside the detected table box was lost or changed. It does not prove every value sits in the right cell; use the column sums against the PDF's total rows for that.
+One row per table: rows/columns, count and sum of numeric cells, count and sum of every number found in the table text, count and sum of the numbers read directly from the PDF inside the table box, a match flag (`OK` or `확인 필요` = "needs review"), per-column sums, and a note column that marks tiny number-free tables as possible title boxes (`제목 상자일 수 있음`). `OK` means no number inside the detected table box was lost or changed. It does not prove every value sits in the right cell; use the column sums against the PDF's total rows for that.
 
 ## Example (public data)
 
