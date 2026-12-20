@@ -101,6 +101,8 @@ PDF가 아닌 CSV·엑셀 취합 작업에도 같은 검산을 하고 싶다면 
 
 ## 정확도와 한계
 
+검산이 `OK`인데 행 제목 열이 빠졌던 사례와 고친 과정: [검산이 OK인데 열이 빠졌다](https://geunwooh.github.io/data-portfolio/checksum-ok-but-column-missing.html)
+
 직접 시험한 결과입니다(2026-12). 자세한 표는 [ACCURACY.md](ACCURACY.md)에 있습니다.
 
 - **텍스트 PDF**: 견적서(6쪽), 감사보고서(84쪽), 인구총조사 보도자료(137쪽 중 9쪽)에서 검산이 모두 `OK`였습니다. 숫자 1,136개 중 1,136개가 원문과 같았고, 84쪽 전체 변환에 약 2초가 걸렸습니다.
@@ -183,6 +185,8 @@ For CSV or spreadsheet merges, `templates/checksum-template-en.xlsx` (and the Ko
 Both tables have no left outer border; the table box is widened to where the horizontal rules end, so the row-label column (years / age groups) is kept.
 
 ## Accuracy and limits
+
+Write-up of a case where the checksum said OK while a column was missing: [The checksum said OK. A column was missing.](https://geunwooh.github.io/data-portfolio/checksum-ok-but-column-missing.html)
 
 Tested 2026-12; details in [ACCURACY.md](ACCURACY.md).
 
