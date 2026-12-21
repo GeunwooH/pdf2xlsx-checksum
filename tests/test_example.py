@@ -62,6 +62,23 @@ def test_number_split_by_space_before_comma():
     assert numeric_tokens(["3", "1,234"]) == [3, 1234]
 
 
+def test_number_split_by_touching_space_is_joined():
+    # Census Bureau PDFs draw "412.6" as "4", a space and "12.6" with the glyphs touching (gap -0.08 pt);
+    # pdfplumber splits on the space, so the cell became the text "4 12.6" while the checksum still said OK.
+    sys.path.insert(0, str(ROOT))
+    from pdf2xlsx import join_touching_numbers
+
+    def w(text, x0, x1, top=404.0):
+        return {"text": text, "x0": x0, "x1": x1, "top": top, "bottom": top + 7.7}
+
+    words = [w("51.2", 236.0, 250.6), w("4", 265.8, 269.7), w("12.6", 269.6, 284.9), w("1", 300.1, 304.0), w("2", 319.0, 322.9)]
+    assert [x["text"] for x in join_touching_numbers(words)] == ["51.2", "412.6", "1", "2"]
+    # A real gap, a different line, or a non-number join stays apart.
+    assert [x["text"] for x in join_touching_numbers([w("4", 265.8, 269.7), w("12.6", 273.0, 288.3)])] == ["4", "12.6"]
+    assert [x["text"] for x in join_touching_numbers([w("4", 265.8, 269.7), w("12.6", 269.6, 284.9, top=420.0)])] == ["4", "12.6"]
+    assert [x["text"] for x in join_touching_numbers([w("Total", 240.0, 260.0), w("12.6", 260.1, 275.4)])] == ["Total", "12.6"]
+
+
 def test_row_label_column_without_outer_border_is_kept(tmp_path):
     out = tmp_path / "census.xlsx"
     subprocess.run(
