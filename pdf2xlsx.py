@@ -455,6 +455,59 @@ def gap_columns(words, x0, x1, min_gap):
     return seps
 
 
+
+def remove_long_rules(pil, min_length=80):
+    """Remove long horizontal and vertical ruling lines from an OCR copy."""
+    gray = np.asarray(pil.convert("L"))
+    dark = gray < 160
+    height, width = dark.shape
+
+    remove = np.zeros_like(dark, dtype=bool)
+
+    # Detect long horizontal dark runs.
+    for y in range(height):
+        positions = np.flatnonzero(dark[y])
+        if len(positions) == 0:
+            continue
+
+        groups = np.split(
+            positions,
+            np.where(np.diff(positions) > 1)[0] + 1
+        )
+
+        for group in groups:
+            if len(group) >= min_length:
+                x0 = max(0, group[0] - 2)
+                x1 = min(width, group[-1] + 3)
+                y0 = max(0, y - 2)
+                y1 = min(height, y + 3)
+                remove[y0:y1, x0:x1] = True
+
+    # Detect long vertical dark runs.
+    for x in range(width):
+        positions = np.flatnonzero(dark[:, x])
+        if len(positions) == 0:
+            continue
+
+        groups = np.split(
+            positions,
+            np.where(np.diff(positions) > 1)[0] + 1
+        )
+
+        for group in groups:
+            if len(group) >= min_length:
+                y0 = max(0, group[0] - 2)
+                y1 = min(height, group[-1] + 3)
+                x0 = max(0, x - 2)
+                x1 = min(width, x + 3)
+                remove[y0:y1, x0:x1] = True
+
+    cleaned = gray.copy()
+    cleaned[remove] = 255
+
+    from PIL import Image
+    return Image.fromarray(cleaned)
+
 def ocr_words(pil, lang):
     W, H = pil.size
     try:
@@ -474,7 +527,13 @@ def ocr_words(pil, lang):
         return out
     except ImportError:
         import pytesseract
-        data = pytesseract.image_to_data(pil, lang=lang, config="--psm 6", output_type=pytesseract.Output.DICT)
+        ocr_image = remove_long_rules(pil)
+        data = pytesseract.image_to_data(
+            ocr_image,
+            lang=lang,
+            config="--psm 6",
+            output_type=pytesseract.Output.DICT
+        )
         return [
             {"x0": data["left"][i], "x1": data["left"][i] + data["width"][i], "top": data["top"][i], "bottom": data["top"][i] + data["height"][i], "text": data["text"][i].strip()}
             for i in range(len(data["text"]))
