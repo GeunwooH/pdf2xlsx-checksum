@@ -6,7 +6,7 @@ abstract: "Moves tables from PDF files into clean Excel workbooks and adds a che
 authors:
   - alias: GeunwooH
     website: "https://github.com/GeunwooH"
-version: "0.1.13"
+version: "0.1.14"
 date-released: "2026-12-21"
 license: MIT
 repository-code: "https://github.com/GeunwooH/pdf2xlsx-checksum"

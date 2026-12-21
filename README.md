@@ -35,20 +35,20 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-clone 없이 명령만 설치할 수도 있습니다. 아직 PyPI에는 올리지 않았고, GitHub 태그에서 바로 설치합니다. `@v0.1.13`처럼 태그를 붙이면 같은 버전이 설치되고, 버전별 변경 사항은 [CHANGELOG.md](CHANGELOG.md)에 있습니다. 설치하면 `pdf2xlsx` 명령이 생깁니다.
+clone 없이 명령만 설치할 수도 있습니다. 아직 PyPI에는 올리지 않았고, GitHub 태그에서 바로 설치합니다. `@v0.1.14`처럼 태그를 붙이면 같은 버전이 설치되고, 버전별 변경 사항은 [CHANGELOG.md](CHANGELOG.md)에 있습니다. 설치하면 `pdf2xlsx` 명령이 생깁니다.
 
 ```bash
-pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.13"
-pdf2xlsx --version   # pdf2xlsx 0.1.13
+pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.14"
+pdf2xlsx --version   # pdf2xlsx 0.1.14
 pdf2xlsx 입력.pdf 결과.xlsx
 # 스캔본 OCR까지 한 번에 (macOS)
-pip install "pdf2xlsx-checksum[ocr-mac] @ git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.13"
+pip install "pdf2xlsx-checksum[ocr-mac] @ git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.14"
 ```
 
 git이 없는 PC에서는 릴리스에 올려 둔 wheel 파일 주소로 설치합니다.
 
 ```bash
-pip install https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1.13/pdf2xlsx_checksum-0.1.13-py3-none-any.whl
+pip install https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1.14/pdf2xlsx_checksum-0.1.14-py3-none-any.whl
 ```
 
 스캔 PDF까지 다루려면 OCR 패키지를 하나 더 설치합니다. 텍스트 PDF만 쓴다면 필요 없습니다.
@@ -197,15 +197,15 @@ python3 -m venv .venv
 .venv/bin/pip install pytesseract   # elsewhere; needs tesseract + kor data installed
 ```
 
-Or install just the command. It is not on PyPI yet; pip installs it straight from a GitHub tag, so `@v0.1.13` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)).
+Or install just the command. It is not on PyPI yet; pip installs it straight from a GitHub tag, so `@v0.1.14` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)).
 
 ```bash
-pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.13"
-pdf2xlsx --version   # pdf2xlsx 0.1.13
+pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.14"
+pdf2xlsx --version   # pdf2xlsx 0.1.14
 # with scan OCR on macOS:
-pip install "pdf2xlsx-checksum[ocr-mac] @ git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.13"
+pip install "pdf2xlsx-checksum[ocr-mac] @ git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.14"
 # no git on the machine? install the wheel attached to the release:
-pip install https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1.13/pdf2xlsx_checksum-0.1.13-py3-none-any.whl
+pip install https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1.14/pdf2xlsx_checksum-0.1.14-py3-none-any.whl
 ```
 
 ## Usage
