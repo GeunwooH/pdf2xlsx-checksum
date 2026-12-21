@@ -32,6 +32,14 @@ Get-FileHash .\pdf2xlsx-<버전>-windows-x64.zip -Algorithm SHA256
 
 exe는 GitHub Actions(windows-latest)가 이 저장소의 코드로 직접 만들었습니다. 같은 작업에서 회귀 시험 PDF 8개를 exe로 변환해 Linux 명령줄 결과와 셀 하나까지 같은지 확인했습니다(`.github/workflows/windows-exe.yml`).
 
+## 깨끗한 Windows PC에서 확인한 결과 (v0.1.18, 2026-12-22)
+
+CI 러너가 아닌 개인 노트북(Windows 11, 파이썬 없이 exe만 사용)에서 한 번 더 확인했습니다.
+
+- 릴리스 페이지에서 `pdf2xlsx-0.1.18-windows-x64.zip`과 `.sha256`을 `curl.exe`로 새로 내려받았습니다(다른 컴퓨터에서 복사하지 않음). `Get-FileHash` 값 `B0DF2215…6AB078`이 `.sha256` 안 값과 같았습니다.
+- 회귀 시험 PDF 8개(저장소 안 6개 + 국가데이터처 PDF 2개, 체크섬 확인)를 한꺼번에 `drop-pdf-here.bat`에 넘겨 변환했습니다. 엑셀 8개가 PDF 옆에 생겼습니다.
+- 그 8개를 같은 태그(96edc91)의 명령줄 도구 결과, 그리고 릴리스 CI의 Linux 결과와 `tools/compare_xlsx.py`로 비교했습니다. 시트·셀·병합 범위 차이가 8/8 모두 0이었습니다(셀 29,104개). 비교가 실제로 차이를 잡는지 보려고 결과 한 칸을 1 늘린 복사본도 비교했고, 그쪽은 `diff 1`로 실패했습니다.
+
 ## 안 되는 것
 
 - 스캔본(글자 층이 없는 PDF)의 OCR은 이 exe에 들어 있지 않습니다. 스캔본은 [브라우저 데모](https://geunwooh.github.io/data-portfolio/demo/)의 'OCR 베타'를 쓰세요.
