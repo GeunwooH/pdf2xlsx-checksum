@@ -70,6 +70,17 @@ def test_table_box_starting_with_a_data_row_keeps_numbers():
     assert [c.value for c in ws[1]] == [None, "2023", "2024"]
 
 
+def test_control_characters_between_words_do_not_crash():
+    # A real invoice PDF put \x01 between words ("A4\x01복사용지\x0180g"); openpyxl refused the cell
+    # and the whole conversion crashed with IllegalCharacterError.
+    sys.path.insert(0, str(ROOT))
+    from openpyxl import Workbook
+    from pdf2xlsx import write_table
+
+    ws = Workbook().active
+    write_table(ws, {"grid": [["품명", "수량"], ["A4\x01복사용지\x0180g", "10"]], "merges": []})
+    assert [c.value for c in ws[2]] == ["A4 복사용지 80g", 10]
+
 def test_number_split_by_space_before_comma():
     # Some PDFs (e.g. bid-result tables) render "1,850,582" as "1 ,850,582" or as two words "1" ",850,582".
     sys.path.insert(0, str(ROOT))

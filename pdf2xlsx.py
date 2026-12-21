@@ -51,6 +51,9 @@ def parse_number(s):
     return (v, False)
 
 
+CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+
+
 def clean(s):
     if s is None:
         return ""
@@ -568,7 +571,8 @@ def write_table(ws, t, top=1):
                     nums.append(p[0])
                     colsum[c] = colsum.get(c, 0) + p[0]
             else:
-                cell.value = val or None
+                # Some PDFs put \x01 between words; Excel cannot store control characters.
+                cell.value = CONTROL_RE.sub(" ", val) if val else None
             cell.border = BORDER
             cell.alignment = Alignment(wrap_text=True, vertical="center")
             if r == head:
