@@ -26,7 +26,9 @@ PDF 안의 표를 깔끔한 엑셀(.xlsx)로 옮기고, **옮긴 숫자가 원�
 
 ## 설치
 
-파이썬 3.10 이상이 필요합니다.
+**파이썬 없이 Windows에서:** [릴리스](https://github.com/GeunwooH/pdf2xlsx-checksum/releases/latest)의 `pdf2xlsx-<버전>-windows-x64.zip`을 풀고 PDF를 `drop-pdf-here.bat` 위에 끌어다 놓으면 PDF 옆에 같은 이름의 `.xlsx`가 생깁니다(스캔본 OCR은 들어 있지 않습니다). 서명하지 않은 exe라 처음 실행할 때 SmartScreen 경고가 뜰 수 있습니다. 함께 올린 `.sha256` 값과 `Get-FileHash` 결과가 같은지 확인한 뒤 **추가 정보 → 실행**을 누르세요. 그림과 함께 [docs/windows.md](docs/windows.md)에 정리했습니다.
+
+파이썬으로 쓰려면 3.10 이상이 필요합니다.
 
 ```bash
 git clone https://github.com/GeunwooH/pdf2xlsx-checksum.git
@@ -186,7 +188,9 @@ Not a fit: tables with no ruling lines at all, or poor scans whose numbers must 
 
 ## Install
 
-Python 3.10+.
+**Windows without Python:** unzip `pdf2xlsx-<version>-windows-x64.zip` from the [latest release](https://github.com/GeunwooH/pdf2xlsx-checksum/releases/latest) and drop PDFs on `drop-pdf-here.bat`; the `.xlsx` appears next to each PDF (no scan OCR in this build). The exe is not code-signed, so SmartScreen may warn on first run: compare `Get-FileHash <zip> -Algorithm SHA256` with the `.sha256` file from the same release, then choose More info → Run anyway. Guide with screenshots (Korean): [docs/windows.md](docs/windows.md).
+
+With Python: 3.10+.
 
 ```bash
 git clone https://github.com/GeunwooH/pdf2xlsx-checksum.git

@@ -4,9 +4,11 @@
 
 ## [Unreleased]
 ### Fixed
+- 스캔본 쪽이 있는데 OCR 패키지(ocrmac, pytesseract)가 없으면 traceback 대신 "OCR 엔진이 없다"는 안내와 함께 종료 코드 2로 끝납니다(테스트 추가). Windows exe에서 스캔 PDF를 넣었을 때 생기던 문제입니다.
 - 스캔본 OCR: 칸 선이 연한 회색(밝기 150 이상)이라 표를 0개 찾던 쪽에서, 주변 배경보다 어두운 얇은 선을 칸 선으로 봅니다. 고정 기준으로 칸 선을 2줄 이상 찾은 쪽은 결과가 그대로입니다(#16). IBK 2025 개찰결과표 150dpi 이미지: 숫자 0/376 → 279/376(명령줄 Vision).
 
 ### Added
+- 파이썬 없이 쓰는 Windows 실행 파일: 릴리스에 `pdf2xlsx-<버전>-windows-x64.zip`과 `.sha256`을 올립니다. PDF를 `drop-pdf-here.bat` 위에 끌어다 놓으면 옆에 `.xlsx`가 생깁니다. GitHub Actions windows-latest에서 PyInstaller로 만들고, 같은 작업에서 회귀 PDF 8개를 exe로 변환해 Linux 명령줄 결과와 셀 하나까지 같은지 확인합니다(`.github/workflows/windows-exe.yml`, `tests/regression/outputs.py`). 서명하지 않아 SmartScreen이 경고할 수 있고, 확인 방법은 [docs/windows.md](docs/windows.md)에 있습니다.
 - 회귀 검사 `tests/regression/check.py`: PDF 8개(공개·합성 6개는 저장소 안, 국가데이터처 PDF 2개는 URL·sha256)를 직전 릴리스 태그와 지금 코드로 변환해 셀 하나라도 다르면 실패합니다. PR마다 CI에서 돕니다(#8).
 - README에 "누구를 위한 도구인가요 / Who is this for" 절과 GitHub 태그 설치 안내(OCR 선택 패키지 포함)를 추가했습니다.
 - `CITATION.cff`와 이 `CHANGELOG.md`, 한/영 기여 안내 `CONTRIBUTING.md`를 추가했습니다.
