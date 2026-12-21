@@ -8,6 +8,7 @@
 - `CITATION.cff`와 이 `CHANGELOG.md`, 한/영 기여 안내 `CONTRIBUTING.md`를 추가했습니다.
 - v0.1.8 릴리스에 wheel과 sdist 파일을 올렸습니다. git이 없는 PC에서도 wheel 주소로 설치할 수 있습니다.
 
+## [0.1.13] - 2026-12-21
 ### Fixed
 - `--unruled`: 두 줄로 접힌 적요(메모)가 숫자 없는 빈 행으로 따로 나오던 문제를 고쳤습니다. 첫 칸이 비고 숫자가 없는 줄은 윗행에 이어 붙입니다(#6). Wrapped memo lines join the row above.
 
