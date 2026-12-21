@@ -35,20 +35,20 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-clone 없이 명령만 설치할 수도 있습니다. 아직 PyPI에는 올리지 않았고, GitHub 태그에서 바로 설치합니다. `@v0.1.11`처럼 태그를 붙이면 같은 버전이 설치되고, 버전별 변경 사항은 [CHANGELOG.md](CHANGELOG.md)에 있습니다. 설치하면 `pdf2xlsx` 명령이 생깁니다.
+clone 없이 명령만 설치할 수도 있습니다. 아직 PyPI에는 올리지 않았고, GitHub 태그에서 바로 설치합니다. `@v0.1.12`처럼 태그를 붙이면 같은 버전이 설치되고, 버전별 변경 사항은 [CHANGELOG.md](CHANGELOG.md)에 있습니다. 설치하면 `pdf2xlsx` 명령이 생깁니다.
 
 ```bash
-pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.11"
-pdf2xlsx --version   # pdf2xlsx 0.1.11
+pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.12"
+pdf2xlsx --version   # pdf2xlsx 0.1.12
 pdf2xlsx 입력.pdf 결과.xlsx
 # 스캔본 OCR까지 한 번에 (macOS)
-pip install "pdf2xlsx-checksum[ocr-mac] @ git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.11"
+pip install "pdf2xlsx-checksum[ocr-mac] @ git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.12"
 ```
 
 git이 없는 PC에서는 릴리스에 올려 둔 wheel 파일 주소로 설치합니다.
 
 ```bash
-pip install https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1.11/pdf2xlsx_checksum-0.1.11-py3-none-any.whl
+pip install https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1.12/pdf2xlsx_checksum-0.1.12-py3-none-any.whl
 ```
 
 스캔 PDF까지 다루려면 OCR 패키지를 하나 더 설치합니다. 텍스트 PDF만 쓴다면 필요 없습니다.
@@ -75,7 +75,7 @@ pip install https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1
 | `--dpi` | `300` | OCR용 렌더 해상도입니다. |
 | `--lang` | `kor+eng` | OCR 언어입니다. |
 | `--single-sheet` | 꺼짐 | 모든 표를 `표` 시트 하나에 위아래로 이어 붙입니다. 표마다 `T01_p3 (3쪽)` 같은 제목 행이 들어갑니다. 검산 시트는 그대로입니다. |
-| `--unruled` | 꺼짐 | 괙선 표를 못 찾은 텍스트 쪽에서, 은행 거래내역처럼 머리글 아래 가로선 하나만 있고 칸 선이 없는 표를 찾습니다. 열은 글자 사이의 빈 간격으로 나눕니다. 검산 시트 `방식` 칸에 `unruled`로 표시됩니다. |
+| `--unruled` | 꺼짐 | 괘선 표를 못 찾은 텍스트 쪽에서, 은행 거래내역처럼 머리글 아래 가로선 하나만 있고 칸 선이 없는 표를 찾습니다. 열은 글자 사이의 빈 간격으로 나눕니다. 검산 시트 `방식` 칸에 `unruled`로 표시됩니다. |
 
 실행이 끝나면 `tables=2 check_ok=2/2 -> 결과.xlsx`처럼 표 개수와 검산 통과 개수를 출력합니다.
 
@@ -197,15 +197,15 @@ python3 -m venv .venv
 .venv/bin/pip install pytesseract   # elsewhere; needs tesseract + kor data installed
 ```
 
-Or install just the command. It is not on PyPI yet; pip installs it straight from a GitHub tag, so `@v0.1.11` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)).
+Or install just the command. It is not on PyPI yet; pip installs it straight from a GitHub tag, so `@v0.1.12` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)).
 
 ```bash
-pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.11"
-pdf2xlsx --version   # pdf2xlsx 0.1.11
+pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.12"
+pdf2xlsx --version   # pdf2xlsx 0.1.12
 # with scan OCR on macOS:
-pip install "pdf2xlsx-checksum[ocr-mac] @ git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.11"
+pip install "pdf2xlsx-checksum[ocr-mac] @ git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.12"
 # no git on the machine? install the wheel attached to the release:
-pip install https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1.11/pdf2xlsx_checksum-0.1.11-py3-none-any.whl
+pip install https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1.12/pdf2xlsx_checksum-0.1.12-py3-none-any.whl
 ```
 
 ## Usage

@@ -4,11 +4,14 @@
 
 ## [Unreleased]
 ### Added
-- `--unruled`: 괙선 표가 없는 텍스트 쪽에서 머리글 아래 가로선 하나만 있는 표(은행 거래내역 모양)를 찾습니다(#6). 기본은 꺼져 있고, 옵션을 켜도 기존 시험 PDF 10개의 결과는 셀 하나까지 같습니다. 합성 예제 `examples/unruled-statement.pdf`와 생성기, 테스트를 추가했습니다. Opt-in detection of statement-style tables without cell lines.
-- `tools/compare_xlsx.py`와 CONTRIBUTING의 "브라우저 데모와 명령줄 결과 비교하기" 절을 추가했습니다. 외부 PR도 데모와 명령줄 결과가 같은지 직접 확인할 수 있습니다. Browser-vs-CLI comparison for contributors.
 - README에 "누구를 위한 도구인가요 / Who is this for" 절과 GitHub 태그 설치 안내(OCR 선택 패키지 포함)를 추가했습니다.
 - `CITATION.cff`와 이 `CHANGELOG.md`, 한/영 기여 안내 `CONTRIBUTING.md`를 추가했습니다.
 - v0.1.8 릴리스에 wheel과 sdist 파일을 올렸습니다. git이 없는 PC에서도 wheel 주소로 설치할 수 있습니다.
+
+## [0.1.12] - 2026-12-21
+### Added
+- `--unruled`: 괘선 표가 없는 텍스트 쪽에서 머리글 아래 가로선 하나만 있는 표(은행 거래내역 모양)를 찾습니다(#6). 기본은 꺼져 있고, 옵션을 켜도 기존 시험 PDF 10개의 결과는 셀 하나까지 같습니다. 합성 예제 `examples/unruled-statement.pdf`와 생성기, 테스트를 추가했습니다. Opt-in detection of statement-style tables without cell lines; on a 3-page, 90-row synthetic statement every row and total matches.
+- `tools/compare_xlsx.py`와 CONTRIBUTING의 "브라우저 데모와 명령줄 결과 비교하기" 절을 추가했습니다. 외부 PR도 데모와 명령줄 결과가 같은지 직접 확인할 수 있습니다. Browser-vs-CLI comparison for contributors.
 
 ## [0.1.11] - 2026-12-21
 ### Fixed
