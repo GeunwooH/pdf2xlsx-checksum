@@ -35,6 +35,8 @@ python spike/browser-ocr/grid.py
 | without erasing ruling lines | 1/32 cell tokens — the line-erase step is required |
 | `kor` only (no `eng`) | 18/21 numeric cells, load 148 ms |
 
+Harder variant (not committed; same script with rotation 1.5°, 3× salt noise, blur 1.0, downscaled to 75 % and back up): same result, 30/32 exact cells, 32/32 ignoring spaces, numbers 21/21, recognize 498 ms.
+
 Download cost for a first visit: `tesseract.min.js` 63 KB + `worker.min.js` 111 KB + one core build
 (`tesseract-core-simd-lstm.wasm.js`, ~3.9 MB) + `kor.traineddata.gz` 6.9 MB + `eng.traineddata.gz` 10.9 MB
 ≈ 22 MB, so it must load only when a scanned page is found and the user opts in.
