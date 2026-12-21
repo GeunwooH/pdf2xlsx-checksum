@@ -8,6 +8,10 @@
 - `CITATION.cff`와 이 `CHANGELOG.md`, 한/영 기여 안내 `CONTRIBUTING.md`를 추가했습니다.
 - v0.1.8 릴리스에 wheel과 sdist 파일을 올렸습니다. git이 없는 PC에서도 wheel 주소로 설치할 수 있습니다.
 
+## [0.1.14] - 2026-12-21
+### Fixed
+- `--unruled`: 머리글과 가로선을 다시 그리지 않고 다음 쪽으로 이어지는 거래내역을 이어서 읽습니다. 앞쪽 표와 같은 가로 범위·열 위치이고, 첫 칸 값과 숫자가 있는 줄부터 표로 잡으며, 앞쪽 머리글을 다시 붙입니다(#6). 예제를 2쪽 70행으로 늘리고 테스트를 고쳤습니다. Continuation pages without a repeated header are read as part of the same table.
+
 ## [0.1.13] - 2026-12-21
 ### Fixed
 - `--unruled`: 두 줄로 접힌 적요(메모)가 숫자 없는 빈 행으로 따로 나오던 문제를 고쳤습니다. 첫 칸이 비고 숫자가 없는 줄은 윗행에 이어 붙입니다(#6). Wrapped memo lines join the row above.

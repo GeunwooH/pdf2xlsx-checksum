@@ -1,7 +1,7 @@
 """Build examples/unruled-statement.pdf: a bank-statement layout with no cell lines (issue #6).
 
-Two header rows on a grey box with one rule under them, 30 rows aligned by position only
-(one memo wraps onto a second line), a title and an account line above. Needs reportlab (not a runtime dependency): pip install reportlab
+Two header rows on a grey box with one rule under them, 70 rows aligned by position only
+that run onto a second page without a repeated header (one memo wraps onto a second line), a title and an account line above. Needs reportlab (not a runtime dependency): pip install reportlab
 """
 import random
 import sys
@@ -24,8 +24,8 @@ rows: list[list] = [["거래일자", "적요", "거래금액", "", "잔액", "�
 balance = 1_250_000
 wrap = ParagraphStyle("memo", fontName=FONT, fontSize=9, leading=11)
 memos = ["급여", "카드대금", "관리비", "이체 홍길동", "통신요금", "보험료", "이자", "편의점", "주유", "배달"]
-for i in range(30):
-    day = f"2026-11-{1 + i * 29 // 30:02d}"
+for i in range(70):
+    day = f"2026-11-{1 + i * 29 // 70:02d}"
     if random.random() < 0.35:
         amount = random.randrange(50_000, 3_500_000, 10)
         balance += amount

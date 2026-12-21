@@ -22,7 +22,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill, Border, Side
 from openpyxl.utils import get_column_letter
 
-__version__ = "0.1.13"
+__version__ = "0.1.14"
 
 NUM_RE = re.compile(r"^(?P<neg>[-−△▲(]?)\s*(?P<cur>[₩$]?)\s*(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?P<close>\)?)\s*(?P<unit>%|원|천원|백만원)?$")
 
@@ -163,6 +163,61 @@ def text_tables(page):
     return res
 
 
+def text_lines(words, line_tol=3.0):
+    lines = []
+    for w in sorted(words, key=lambda w: (w["top"], w["x0"])):
+        if lines and abs(w["top"] - lines[-1][0]["top"]) <= line_tol:
+            lines[-1].append(w)
+        else:
+            lines.append([w])
+    return lines
+
+
+def unruled_grid(lines, seps):
+    nc = len(seps) - 1
+    grid = []
+    for line in lines:
+        row = [[] for _ in range(nc)]
+        for w in sorted(line, key=lambda w: w["x0"]):
+            cx = (w["x0"] + w["x1"]) / 2
+            row[next((i for i in range(nc) if seps[i] <= cx < seps[i + 1]), nc - 1)].append(w["text"])
+        cells = [" ".join(c) for c in row]
+        # A wrapped memo: no first-column value and no number, so it continues the row above.
+        if grid and not cells[0] and not any(parse_number(v) for v in cells):
+            grid[-1] = [f"{a} {b}".strip() for a, b in zip(grid[-1], cells)]
+        else:
+            grid.append(cells)
+    return grid
+
+
+def unruled_continuation(page, prev, line_tol=3.0):
+    """Rows at the top of a page that continue the previous page's unruled table without a new
+    header or rule: same x-range, same columns, each row has a first-column value and a number."""
+    x0, _, x1, _ = prev["bbox"]
+    words = [w for w in join_touching_numbers(page.extract_words()) if x0 - 2 <= w["x0"] and w["x1"] <= x1 + 2]
+    rows, pitch = [], None
+    for line in text_lines(words, line_tol):
+        cells = unruled_grid([line], prev["seps"])[0]
+        is_row = bool(cells[0]) and any(parse_number(v) for v in cells[1:])
+        if not rows:
+            if is_row:
+                rows.append(line)
+            continue
+        step = line[0]["top"] - rows[-1][0]["top"]
+        if step > 1.5 * (pitch or prev["pitch"]) or not (is_row or not cells[0]):
+            break
+        pitch = pitch or step
+        rows.append(line)
+    if len(rows) < 2:
+        return []
+    # Repeat the header row so the first continued row is written as data, not as a header.
+    grid = [list(prev["grid"][0])] + unruled_grid(rows, prev["seps"])
+    words_in = [w for line in rows for w in line]
+    bbox = (x0, rows[0][0]["top"], x1, max(w["bottom"] for w in rows[-1]))
+    return [{"grid": grid, "merges": [], "bbox": bbox, "src_words": [w["text"] for w in words_in],
+             "mode": "unruled", "seps": prev["seps"], "pitch": prev["pitch"]}]
+
+
 def unruled_tables(page, min_width=0.4, min_gap=8, line_tol=3.0):
     """Statement-style tables: one long rule under the header, rows aligned by position only (#6).
 
@@ -204,27 +259,15 @@ def unruled_tables(page, min_width=0.4, min_gap=8, line_tol=3.0):
         # Columns come from the data rows only: a centred header word over right-aligned amounts
         # leaves its own gap and would split one column into two.
         seps = gap_columns([w for line in lines[1:] for w in line], rule["x0"], rule["x1"], min_gap)
-        nc = len(seps) - 1
-        if nc < 2:
+        if len(seps) < 3:
             continue
-        grid = []
-        for line in lines:
-            row = [[] for _ in range(nc)]
-            for w in sorted(line, key=lambda w: w["x0"]):
-                cx = (w["x0"] + w["x1"]) / 2
-                row[next((i for i in range(nc) if seps[i] <= cx < seps[i + 1]), nc - 1)].append(w["text"])
-            cells = [" ".join(c) for c in row]
-            # A wrapped memo: no first-column value and no number, so it continues the row above.
-            if len(grid) > 1 and not cells[0] and not any(parse_number(v) for v in cells):
-                grid[-1] = [f"{a} {b}".strip() for a, b in zip(grid[-1], cells)]
-            else:
-                grid.append(cells)
+        grid = unruled_grid(lines[:1], seps) + unruled_grid(lines[1:], seps)
         if sum(bool(v) for v in grid[0]) < 2:
             continue
         grid, merges = prune(grid, [])
         bbox = (rule["x0"], min(w["top"] for w in lines[0]), rule["x1"], last)
         res.append({"grid": grid, "merges": merges, "bbox": bbox, "src_words": [w["text"] for w in table_words],
-                    "mode": "unruled"})
+                    "mode": "unruled", "seps": seps, "pitch": pitch})
     return res
 
 
@@ -590,6 +633,9 @@ def main():
                     ts = text_tables(page)
                     if not ts and a.unruled:
                         ts = unruled_tables(page)
+                        prev = found[-1] if found else None
+                        if not ts and prev and prev["mode"] == "unruled" and prev["page"] == pi:
+                            ts = unruled_continuation(page, prev)
                 for t in ts:
                     t["page"] = pi + 1
                     found.append(t)

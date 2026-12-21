@@ -198,7 +198,8 @@ def test_cli_rejects_empty_and_non_pdf_inputs_with_plain_error(tmp_path):
 
 
 def test_unruled_statement_needs_flag_and_keeps_every_amount(tmp_path):
-    # Two header rows on a grey box, one rule under them, 30 rows with no cell lines, one wrapped memo (#6).
+    # Two header rows on a grey box, one rule under them, 70 rows with no cell lines that run onto
+    # page 2 without a repeated header, one wrapped memo (#6).
     pdf = ROOT / "examples" / "unruled-statement.pdf"
     out = tmp_path / "plain.xlsx"
     run = subprocess.run([sys.executable, str(ROOT / "pdf2xlsx.py"), str(pdf), str(out), "--ocr", "off"],
@@ -208,11 +209,15 @@ def test_unruled_statement_needs_flag_and_keeps_every_amount(tmp_path):
     out = tmp_path / "unruled.xlsx"
     run = subprocess.run([sys.executable, str(ROOT / "pdf2xlsx.py"), str(pdf), str(out), "--ocr", "off", "--unruled"],
                          capture_output=True, text=True, check=True)
-    assert "tables=1 check_ok=1/1" in run.stdout
-    rows = list(openpyxl.load_workbook(out)["T01_p1"].iter_rows(values_only=True))
-    assert rows[0] == ("거래일자", "적요", "출금", "입금", "잔액", "거래점")
-    assert rows[1] == ("2026-11-01", "편의점", 53800, None, 1196200, "모바일")
-    assert len(rows) == 31 and rows[-1] == ("2026-11-29", "편의점", 63900, None, 5689560, "모바일")
-    assert sum(r[2] or 0 for r in rows[1:]) == 5458250 and sum(r[3] or 0 for r in rows[1:]) == 9897810
+    assert "tables=2 check_ok=2/2" in run.stdout
+    wb = openpyxl.load_workbook(out)
+    head = ("거래일자", "적요", "출금", "입금", "잔액", "거래점")
+    pages = [list(wb[name].iter_rows(values_only=True)) for name in ("T01_p1", "T02_p2")]
+    assert [p[0] for p in pages] == [head, head]
+    rows = pages[0][1:] + pages[1][1:]
+    assert len(rows) == 70 and rows[0] == ("2026-11-01", "편의점", 53800, None, 1196200, "모바일")
+    assert pages[1][1] == ("2026-11-15", "이체 홍길동", None, 1443660, 6528030, "인터넷")
+    assert rows[-1] == ("2026-11-29", "배달", 313880, None, 16809760, "모바일")
+    assert sum(r[2] or 0 for r in rows) == 11676180 and sum(r[3] or 0 for r in rows) == 27235940
     # A memo wrapped onto a second line stays in its own row instead of becoming an extra row.
-    assert any(r[1] == "카드대금 (12월 결제분, 할부 3개월 중 2회차)" and r[2] for r in rows)
+    assert ("2026-11-02", "카드대금 (12월 결제분, 할부 3개월 중 2회차)", 179710, None, 3870670, "모바일") in rows
