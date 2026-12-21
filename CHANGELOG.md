@@ -3,6 +3,9 @@
 이 프로젝트의 버전별 변경 사항입니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다. 모든 버전은 PyPI가 아니라 GitHub 태그로 배포됩니다: `pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@<태그>"`.
 
 ## [Unreleased]
+### Fixed
+- CLI now reports unreadable, empty, and non-PDF inputs with a concise error and exit code 2 instead of a Python traceback. With `--ocr off`, pages without a text layer now get a scanned-PDF hint.
+
 ### Added
 - README에 "누구를 위한 도구인가요 / Who is this for" 절과 GitHub 태그 설치 안내(OCR 선택 패키지 포함)를 추가했습니다.
 - `CITATION.cff`와 이 `CHANGELOG.md`, 한/영 기여 안내 `CONTRIBUTING.md`를 추가했습니다.
