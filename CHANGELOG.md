@@ -5,7 +5,7 @@
 ## [Unreleased]
 ### Added
 - README에 "누구를 위한 도구인가요 / Who is this for" 절과 GitHub 태그 설치 안내(OCR 선택 패키지 포함)를 추가했습니다.
-- `CITATION.cff`와 이 `CHANGELOG.md`를 추가했습니다.
+- `CITATION.cff`와 이 `CHANGELOG.md`, 한/영 기여 안내 `CONTRIBUTING.md`를 추가했습니다.
 - v0.1.8 릴리스에 wheel과 sdist 파일을 올렸습니다. git이 없는 PC에서도 wheel 주소로 설치할 수 있습니다.
 
 ## [0.1.8] - 2026-12-21
