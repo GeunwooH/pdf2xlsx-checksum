@@ -238,7 +238,7 @@ Both tables have no left outer border; the table box is widened to where the hor
 
 ## Accuracy and limits
 
-Write-up of a case where the checksum said OK while a column was missing: [The checksum said OK. A column was missing.](https://geunwooh.github.io/data-portfolio/checksum-ok-but-column-missing.html) Both OK-but-wrong cases (missing column, numbers left as text) and what OK does and does not prove, in one English article: [A checksum sheet for PDF-to-Excel and CSV merges](https://dev.to/geunwooh/a-checksum-sheet-for-pdf-to-excel-and-csv-merges-5fbg). Comparison with copy-paste and Excel 365 "From PDF" (Korean): [pdf-table-to-excel-howto](https://geunwooh.github.io/data-portfolio/pdf-table-to-excel-howto.html).
+Write-up of a case where the checksum said OK while a column was missing: [The checksum said OK. A column was missing.](https://geunwooh.github.io/data-portfolio/checksum-ok-but-column-missing.html) Both OK-but-wrong cases (missing column, numbers left as text) and what OK does and does not prove, in one English article: [A checksum sheet for PDF-to-Excel and CSV merges](https://dev.to/geunwooh/a-checksum-sheet-for-pdf-to-excel-and-csv-merges-5fbg). Comparison with copy-paste and Excel 365 "From PDF" (Korean, English summary at the end): [pdf-table-to-excel-howto](https://geunwooh.github.io/data-portfolio/pdf-table-to-excel-howto.html).
 
 Real public-sector PDF case: a one-page bid-result table published by IBK Service converts into 3 sheets; all 135 numbers of the 45-bidder ranking match the PDF text (3/3 checks OK). Result and limits: [portfolio case I](https://geunwooh.github.io/data-portfolio/#i).
 
