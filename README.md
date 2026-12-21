@@ -147,6 +147,10 @@ PDF가 많거나 스캔본이라 검수가 필요하면 변환과 검수까지 �
 - 포트폴리오와 사례: https://geunwooh.github.io/data-portfolio/
 - 의뢰(Contra): https://contra.com/s/7ARNssZQ-pdf-tables-to-clean-excel-with-a-checksum-sheet
 
+## 기여
+
+버그 신고와 수정 제안을 환영합니다. 개발 환경과 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있고, 처음이라면 [good first issue](https://github.com/GeunwooH/pdf2xlsx-checksum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)부터 보세요.
+
 ## 라이선스
 
 MIT. [LICENSE](LICENSE)를 보세요.
@@ -252,6 +256,10 @@ For a large batch or scans that need checking by a person:
 
 - Portfolio: https://geunwooh.github.io/data-portfolio/
 - Hire on Contra: https://contra.com/s/7ARNssZQ-pdf-tables-to-clean-excel-with-a-checksum-sheet
+
+## Contributing
+
+Bug reports and fixes are welcome. Setup and rules: [CONTRIBUTING.md](CONTRIBUTING.md). New here? Start with a [good first issue](https://github.com/GeunwooH/pdf2xlsx-checksum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
 ## License
 
