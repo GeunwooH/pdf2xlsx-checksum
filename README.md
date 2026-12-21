@@ -39,7 +39,7 @@ clone 없이 명령만 설치할 수도 있습니다. 아직 PyPI에는 올리�
 
 ```bash
 pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.10"
-pdf2xlsx --version   # pdf2xlsx 0.1.9
+pdf2xlsx --version   # pdf2xlsx 0.1.10
 pdf2xlsx 입력.pdf 결과.xlsx
 # 스캔본 OCR까지 한 번에 (macOS)
 pip install "pdf2xlsx-checksum[ocr-mac] @ git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.10"
@@ -198,7 +198,7 @@ Or install just the command. It is not on PyPI yet; pip installs it straight fro
 
 ```bash
 pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.10"
-pdf2xlsx --version   # pdf2xlsx 0.1.9
+pdf2xlsx --version   # pdf2xlsx 0.1.10
 # with scan OCR on macOS:
 pip install "pdf2xlsx-checksum[ocr-mac] @ git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.10"
 # no git on the machine? install the wheel attached to the release:
