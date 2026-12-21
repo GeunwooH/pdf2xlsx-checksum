@@ -23,6 +23,23 @@ python3 -m venv .venv
 - README의 한국어·영어 설명을 함께 고쳐 주세요. 한쪽만 써도 괜찮고, 나머지는 제가 채웁니다.
 - CI(GitHub Actions)가 파이썬 3.10과 3.13에서 테스트를 돌립니다. 첫 PR은 제가 실행을 승인해야 돌기 시작합니다.
 
+## 브라우저 데모와 명령줄 결과 비교하기
+
+[브라우저 데모](https://geunwooh.github.io/data-portfolio/demo/)는 이 저장소의 `pdf2xlsx.py`를 고치지 않은 사본으로 Pyodide에서 `--ocr off`로 돌립니다([GeunwooH/data-portfolio](https://github.com/GeunwooH/data-portfolio)의 `demo/`). 그래서 같은 PDF는 브라우저와 명령줄에서 셀 하나까지 같아야 합니다. 변환 결과를 바꾸는 PR이라면 아래처럼 확인해 주세요.
+
+```bash
+git clone https://github.com/GeunwooH/data-portfolio.git
+cp pdf2xlsx.py ../data-portfolio/demo/pdf2xlsx.py        # 고친 엔진을 데모에 얹기
+cd ../data-portfolio && python3 -m http.server 8000      # http://localhost:8000/demo/ 를 열고 PDF를 넣어 결과를 내려받기
+
+# 저장소 폴더에서, 같은 PDF를 명령줄로 (데모와 같은 --ocr off)
+.venv/bin/python pdf2xlsx.py examples/census-2024-tables.pdf cli.xlsx --ocr off
+.venv/bin/python tools/compare_xlsx.py ~/Downloads/census-2024-tables.xlsx cli.xlsx
+# sheets same=True (3)  cells=783  diff=0  merges same=True
+```
+
+`compare_xlsx.py`는 시트 이름, 값이 있는 셀, 병합 범위를 비교하고, 하나라도 다르면 다른 셀을 보여 주며 종료 코드 1을 냅니다. PR 본문에 어떤 PDF로 비교했는지와 이 한 줄을 적어 주세요. 데모는 스캔본 OCR을 하지 않으니 글자층이 있는 PDF로 비교합니다. 새 명령줄 옵션은 데모 화면에 아직 없을 수 있습니다. 그때는 옵션 없이 비교하면 됩니다.
+
 ## 버그 신고
 
 어떤 파일에서 어떤 결과가 나왔는지(명령, 출력, 가능하면 공개해도 되는 작은 예제 파일)를 적어 주세요. 개인정보가 든 파일은 올리지 마세요.
@@ -40,5 +57,7 @@ Setup: Python 3.10+, then the commands above (`pip install -r requirements.txt p
 - Never turn an uncertain value into `OK` on the checksum sheet; that promise is the point of the tool.
 - Update the README in Korean and/or English; I can fill in the other language.
 - CI runs on Python 3.10 and 3.13; I approve the first run of a first-time contributor's PR.
+
+**Checking the browser demo against the CLI.** The [browser demo](https://geunwooh.github.io/data-portfolio/demo/) runs an unchanged copy of `pdf2xlsx.py` in Pyodide with `--ocr off` (`demo/` in [GeunwooH/data-portfolio](https://github.com/GeunwooH/data-portfolio)), so the same PDF must give the same workbook in both, cell for cell. If your PR changes conversion results: copy your `pdf2xlsx.py` into `data-portfolio/demo/`, serve that repo with `python3 -m http.server 8000`, convert a PDF at `http://localhost:8000/demo/` and download the result, convert the same PDF with `pdf2xlsx.py in.pdf cli.xlsx --ocr off`, then run `python tools/compare_xlsx.py browser.xlsx cli.xlsx`. It compares sheet names, non-empty cells and merged ranges, prints differing cells and exits 1 on any difference. Put the PDF name and its output line (`diff=0`) in the PR description. The demo does no OCR, so use PDFs with a text layer; new CLI flags may not be in the demo UI yet, so compare without them.
 
 Bug reports: the command, its output, and if possible a small file that can be shared publicly. Please don't attach files with personal data.
