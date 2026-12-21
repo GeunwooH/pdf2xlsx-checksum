@@ -36,6 +36,28 @@ US Census Bureau 「New Residential Construction, November 2026」 PDF 7쪽(퍼�
 - v0.1.9는 간격이 0.5pt 이하인 숫자 조각만 한 숫자로 붙입니다. 글자로 남은 칸은 0개가 되었고, 표 숫자 토큰도 원문에서 한 숫자로 셈니다(T04_p3 325 → 218). 남은 차이(숫자 셀 203 / 토큰 218)는 `. 1,308.5`처럼 행 제목의 점선이 첫 숫자 칸에 붙은 칸과 각주 번호입니다.
 - 같은 수정으로 공개 예제 2개, 개찰결과표, 인구주택총조사 보도자료, 84쪽 감사보고서(표 104개), 견적서 3개는 v0.1.8과 셀 하나까지 같았습니다.
 
+### 처음 보는 PDF 10개, 브라우저 데모와 함께 (2026-12-21, v0.1.9 → v0.1.10)
+
+국가데이터처 보도자료 게시판에서 받은 PDF 9개와, 합성 자료로 만든 은행 거래내역 형식 PDF 1개입니다. 거래내역은 `거래금액` 아래에 `출금`·`입금`이 나뉘는 두 줄 병합 머리글과 90건의 가짜 거래(3쪽)를 reportlab으로 그렸고, 실제 계좌가 아닙니다. 모두 명령줄(`--ocr off`)과 [브라우저 데모](https://geunwooh.github.io/data-portfolio/demo/)(Pyodide, macOS WebKit) 양쪽에서 전체 쪽을 돌렸습니다.
+
+| # | 자료 | 쪽 | 표 | 검산 | 글자로 남은 숫자 (v0.1.9 → v0.1.10) | 명령줄 / 브라우저 | 브라우저 = 명령줄 | 판정 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2024년 전국사업체조사 결과(잠정) | 23 | 21 | 21/21 OK | 8 → 0 | 2.3초 / 5.3초 | 셀 2,350개·병합 같음 | **v0.1.9 실패 → 통과** |
+| 2 | 2025년 축산물생산비조사 결과 | 31 | 32 | 32/32 OK | 0 | 1.9초 / 4.6초 | 셀 4,617개 같음 | 통과 |
+| 3 | 2026년 5월 청년층 부가조사 | 40 | 62 | 62/62 OK | 0 (연도 머리글 `2025.5`는 글자로 둠) | 5.9초 / 13.0초 | 셀 5,975개 같음 | 통과 |
+| 4 | 2026년 5월 고령층 부가조사 | 42 | 42 | 42/42 OK | 0 (연도 머리글) | 6.4초 / 15.6초 | 셀 5,399개 같음 | 통과 |
+| 5 | 2026년 8월 비임금근로 부가조사 | 30 | 33 | 33/33 OK | 11 → 0 (연도 머리글 제외) | 4.5초 / 11.4초 | 셀 3,439개 같음 | **v0.1.9 실패 → 통과** |
+| 6 | 2026년 상반기 기혼여성 고용 현황 | 39 | 33 | 33/33 OK | 0 | 7.6초 / 18.1초 | 셀 2,791개 같음 | 통과 |
+| 7 | 2026년 10월 국내인구이동통계 | 12 | 10 | 10/10 OK | 0 | 2.4초 / 6.1초 | 셀 2,907개 같음 | 통과 |
+| 8 | 2026년 11월 고용동향 통계표 | 46 | 46 | 46/46 OK | 0 | 2.3초 / 5.1초 | 셀 20,896개 같음 | 통과 |
+| 9 | 2025년 기준 소비자물가지수 개편 결과 | 30 | 45 | 45/45 OK | 0 (연도 머리글) | 15.2초 / 35.3초 | 같음 | 통과 |
+| 10 | 합성 은행 거래내역 (병합 머리글) | 3 | 3 | 3/3 OK | 0 | 0.3초 / 0.3초 | 같음 | 통과 |
+
+- **1·5번 실패(고침)**: 머리글을 따로 상자로 그린 표에서, 바로 아래 상자의 첫 행(`C. 제조업 537,580 504,728 -32,852 -6.1`, `남 자 61.3 61.4 …`)을 머리글로 보고 글자로 남겼습니다. 검산은 양쪽을 같은 토큰으로 세어 `OK`였고, 글자로 남은 숫자 칸을 직접 센 대조에서 드러났습니다(두 PDF 19칸). v0.1.10은 첫 행의 칸 절반 넘게 숫자이고 연도만 있는 줄이 아니면 데이터 행으로 씁니다. 나머지 8개 PDF와 공개 예제 2개는 v0.1.9와 셀 하나까지 같았습니다.
+- **거래내역**: 출금 합 11,800,320, 입금 합 52,534,900, 마지막 잔액 41,984,580이 만든 값과 같았고, 두 줄 머리글의 병합 5개(`A1:A2`, `B1:B2`, `C1:D1`, `E1:E2`, `F1:F2`)가 엑셀 병합으로 남았습니다. 쪽마다 머리글이 반복돼 표가 3개(쪽당 1개)로 나옵니다. 한 표로 보려면 `--single-sheet`를 쓰세요.
+- 브라우저는 명령줄보다 2~2.5배 느렸고(가장 긴 것 35초), 내려받은 엑셀은 10개 모두 명령줄 v0.1.10 결과와 시트 수·셀 값·병합이 같았습니다.
+- 데모가 읽지 못하는 파일(암호가 걸린 PDF, 글자층이 없는 스캔본, 빈 파일, 확장자만 `.pdf`인 CSV)은 이제 무엇이 문제이고 무엇을 해 볼지 한/영으로 알려 줍니다.
+
 ## 실패와 한계 (그대로 적음)
 
 0. **스캔 결과는 실행할 때마다 조금 달라질 수 있습니다.** 같은 합성 스캔본(3번)을 같은 코드로 여러 번 돌리면 macOS Vision OCR이 괘선·글자를 매번 조금씩 다르게 읽어, 잡히는 표 수가 0~2개로 바뀌었습니다(2026-12-21). 스캔본은 결과를 한 번 더 열어 표가 다 잡혔는지 확인하세요.
@@ -55,3 +77,5 @@ US Census Bureau 「New Residential Construction, November 2026」 PDF 7쪽(퍼�
 # Accuracy log (English summary)
 
 Text PDFs: every table matched (44 + 246 + 902 = 1,192 of 1,192 on v0.1.7 numbers). Synthetic scans: 91.5% (200 dpi, noisy) and 96.6% (300 dpi) of 118 numbers correct, always flagged for review. Only synthetic scans were tested; tesseract failed on them, so non-macOS scan quality is much lower. Unruled tables, sub-columns without vertical lines, title boxes and amounts in header rows are known weak spots (see the Korean list above).
+
+2026-12-21, v0.1.10: 10 more unseen PDFs (9 Statistics Korea releases + 1 synthetic bank statement with a two-row merged header), run in both the CLI and the browser demo. All 327 tables passed the checksum, but two releases had 19 numbers left as text: the first row of a table box under a separately boxed header was treated as a header. v0.1.10 treats such a row as data unless it is a row of years; the other 8 PDFs and both public examples are cell-for-cell unchanged. The browser demo produced the same workbook as the CLI for all 10 (2-2.5x slower). The statement's debit/credit totals and closing balance matched the generator.
