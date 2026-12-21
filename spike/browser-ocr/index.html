@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>OCR spike</title><pre id="log">loading</pre>
+<script src=".cache/tj/tesseract.min.js"></script>
+<script>
+// Spike for pdf2xlsx #1: OCR one rendered page in the browser, no upload.
+// Output words in the same dict shape as ocr_words(): x0, x1, top, bottom, text (page pixels).
+
+// Erase ruling lines (dark runs longer than minRun px) so the OCR engine sees only glyphs.
+async function eraseLines(src, minRun = 80) {
+  const im = new Image(); im.src = src; await im.decode();
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height), p = d.data, W = c.width, H = c.height;
+  const dark = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) dark[i] = p[i * 4] < 150 ? 1 : 0;
+  const kill = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) { let s = -1; for (let x = 0; x <= W; x++) { const v = x < W && dark[y * W + x];
+    if (v && s < 0) s = x; else if (!v && s >= 0) { if (x - s >= minRun) for (let k = s; k < x; k++) for (let dy = -2; dy <= 2; dy++) if (y + dy >= 0 && y + dy < H) kill[(y + dy) * W + k] = 1; s = -1; } } }
+  for (let x = 0; x < W; x++) { let s = -1; for (let y = 0; y <= H; y++) { const v = y < H && dark[y * W + x];
+    if (v && s < 0) s = y; else if (!v && s >= 0) { if (y - s >= minRun) for (let k = s; k < y; k++) for (let dx = -2; dx <= 2; dx++) if (x + dx >= 0 && x + dx < W) kill[k * W + x + dx] = 1; s = -1; } } }
+  for (let i = 0; i < W * H; i++) if (kill[i]) { p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = 255; }
+  g.putImageData(d, 0, 0); return c;
+}
+window.run = async (img, psm = '6', erase = true, langs = 'kor+eng') => {
+  if (erase) img = await eraseLines(img);
+  const t0 = performance.now();
+  const worker = await Tesseract.createWorker(langs, 1, {
+    workerPath: '.cache/tj/worker.min.js', corePath: '.cache/core', langPath: '.cache/lang', gzip: true, cacheMethod: 'none',
+  });
+  await worker.setParameters({ tessedit_pageseg_mode: psm });
+  const t1 = performance.now();
+  const { data } = await worker.recognize(img, {}, { blocks: true });
+  const t2 = performance.now();
+  const words = [];
+  for (const b of data.blocks || []) for (const p of b.paragraphs) for (const l of p.lines) for (const w of l.words) {
+    const text = w.text.trim();
+    if (text && w.confidence > 10) words.push({ x0: w.bbox.x0, x1: w.bbox.x1, top: w.bbox.y0, bottom: w.bbox.y1, text });
+  }
+  await worker.terminate();
+  return { loadMs: Math.round(t1 - t0), ocrMs: Math.round(t2 - t1), words };
+};
+document.getElementById('log').textContent = 'ready';
+</script>
