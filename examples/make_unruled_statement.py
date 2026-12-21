@@ -1,6 +1,7 @@
 """Build examples/unruled-statement.pdf: a bank-statement layout with no cell lines (issue #6).
 
-One rule under the header, rows aligned by position only, a title line above and a footer below.
+A two-row header on a grey box with one rule under it, rows aligned by position only (no cell lines),
+a title line above and a footer below.
 Needs reportlab (not a runtime dependency): pip install reportlab
 """
 import sys
@@ -18,7 +19,7 @@ rl_config.invariant = 1
 pdfmetrics.registerFont(UnicodeCIDFont("HYSMyeongJo-Medium"))
 FONT = "HYSMyeongJo-Medium"
 
-ROWS = [["거래일자", "적요", "출금", "입금", "잔액"]]
+ROWS = [["거래일자", "적요", "거래금액", "", "잔액"], ["", "", "출금", "입금", ""]]
 balance = 1_000_000
 for day, memo, out_amt, in_amt in [
     ("2026-11-01", "급여 입금", 0, 3_200_000),
@@ -38,8 +39,11 @@ title = ParagraphStyle("t", fontName=FONT, fontSize=12)
 table = Table(ROWS, colWidths=[80, 150, 80, 80, 90])
 table.setStyle(TableStyle([
     ("FONTNAME", (0, 0), (-1, -1), FONT),
-    ("ALIGN", (2, 0), (-1, -1), "RIGHT"),
-    ("LINEBELOW", (0, 0), (-1, 0), 0.7, colors.black),
+    ("SPAN", (0, 0), (0, 1)), ("SPAN", (1, 0), (1, 1)), ("SPAN", (2, 0), (3, 0)), ("SPAN", (4, 0), (4, 1)),
+    ("ALIGN", (0, 0), (-1, 1), "CENTER"),
+    ("ALIGN", (2, 2), (-1, -1), "RIGHT"),
+    ("BACKGROUND", (0, 0), (-1, 1), colors.lightgrey),
+    ("LINEBELOW", (0, 1), (-1, 1), 0.7, colors.black),
 ]))
 foot = ParagraphStyle("f", fontName=FONT, fontSize=8)
 SimpleDocTemplate(str(out), pagesize=A4).build([

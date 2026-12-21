@@ -167,10 +167,12 @@ def unruled_tables(page, min_width=0.4, min_gap=8, line_tol=3.0):
     """Statement-style tables: one long rule under the header, rows aligned by position only (#6).
 
     The header is the text line just above the rule; rows continue below it while the line pitch
-    stays within 1.5x the first one. Columns are the empty x-ranges shared by every line.
+    stays within 1.5x the first one. Columns are the empty x-ranges shared by every data row.
     """
     words = join_touching_numbers(page.extract_words())
-    rules = [e for e in page.horizontal_edges if e["x1"] - e["x0"] >= page.width * min_width]
+    # Rules are drawn lines or hairline rectangles; the edges of a filled header box are not.
+    rules = [e for e in page.lines + [r for r in page.rects if r["height"] < 2]
+             if abs(e["bottom"] - e["top"]) < 2 and e["x1"] - e["x0"] >= page.width * min_width]
     res = []
     for rule in sorted(rules, key=lambda e: e["top"]):
         y = rule["top"]
@@ -199,7 +201,9 @@ def unruled_tables(page, min_width=0.4, min_gap=8, line_tol=3.0):
         if len(lines) < 3:
             continue
         table_words = [w for line in lines for w in line]
-        seps = gap_columns(table_words, rule["x0"], rule["x1"], min_gap)
+        # Columns come from the data rows only: a centred header word over right-aligned amounts
+        # leaves its own gap and would split one column into two.
+        seps = gap_columns([w for line in lines[1:] for w in line], rule["x0"], rule["x1"], min_gap)
         nc = len(seps) - 1
         if nc < 2:
             continue
