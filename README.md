@@ -134,7 +134,7 @@ PDF가 아닌 CSV·엑셀 취합 작업에도 같은 검산을 하고 싶다면 
 
 - **텍스트 PDF**: 견적서(6쪽), 감사보고서(84쪽), 인구총조사 보도자료(137쪽 중 9쪽)에서 검산이 모두 `OK`였습니다. 숫자 1,192개 중 1,192개가 원문과 같았고(v0.1.7 기준), 84쪽 전체 변환에 약 2초가 걸렸습니다.
 - **스캔 PDF는 자동으로 `OK`가 나오지 않습니다.** 원문 텍스트 층이 없어 OCR 결과끼리만 비교하므로, 검산 시트는 항상 `확인 필요`로 표시됩니다. 합성 스캔본(200dpi, 기울기·잡음·흐림)에서는 숫자 118개 중 108개(91.5%), 상태가 좋은 스캔본(300dpi)에서는 114개(96.6%)가 정확했습니다. **스캔본은 사람이 합계 행을 대조해야 합니다.**
-- 스캔 시험은 텍스트 PDF를 이미지로 바꿔 만든 합성 스캔본으로만 했습니다. 실제 팩스나 휴대폰 촬영본은 결과가 더 나쁠 수 있습니다.
+- 스캔 시험은 텍스트 PDF를 이미지로 바꿔 만든 합성 스캔본으로만 했습니다. 복사본·휴대폰 사진처럼 기울고(1~4°) 그림자·원근·JPEG 손상이 있는 공개 표 5쪽에서는 **표 모양이 맞은 쪽이 0개**였고, 숫자는 명령줄(Vision)에서 많아야 83%(15/18), 큰 표는 22~43%, 브라우저 데모에서는 많아야 42%만 맞았습니다([ACCURACY.md](ACCURACY.md)). 이런 쪽은 원본 PDF나 엑셀을 구하는 편이 낫습니다.
 - tesseract는 같은 스캔본에서 표 안 글자를 대부분 깨뜨렸습니다. macOS가 아닌 환경에서는 스캔 품질이 크게 떨어집니다.
 - 바깥 세로 테두리가 없는 열은 가로 괘선이 그 열까지 이어질 때만 살립니다. 가로 괘선도 없이 글자만 표 밖에 있는 열은 빠질 수 있고, 검산은 찾아낸 표 상자 안만 비교하므로 이를 잡지 못합니다. 행 제목 열이 있는지 원본과 한 번 대조하세요.
 - 괘선이 전혀 없는 표(공백으로만 정렬된 표)는 기본으로 찾지 못합니다. 머리글 아래 가로선 하나가 있는 거래내역 모양은 `--unruled`로 찾을 수 있고(합성 거래내역 3쪽 90행에서 합계 일치, 137쪽 보도자료에서 오탐 0, 추가 시간 1% 남짓), 가로선조차 없는 표는 여전히 찾지 못합니다.
@@ -254,7 +254,7 @@ Tested 2026-12; details in [ACCURACY.md](ACCURACY.md).
 
 - Text PDFs (a quote, an 84-page audit report, a census press release): every table `OK`, 1,192 of 1,192 numbers matched (v0.1.7). 84 pages took about 2 seconds.
 - **Scans never auto-pass.** With no text layer the checksum can only compare OCR with OCR, so every scanned table is flagged for review. On synthetic scans, 108/118 numbers (91.5%) were right at 200 dpi with noise, 114/118 (96.6%) at 300 dpi. A person has to check the totals.
-- Only synthetic scans were tested; real faxes or phone photos may be worse. tesseract failed badly on the same scans, so quality off macOS is much lower.
+- Only synthetic scans were tested. On 5 public tables damaged like photocopies or phone photos (1-4° tilt, shadow, perspective, JPEG) **no page got the right table shape**; the command line (Vision) got at most 83% of numbers (15/18), 22-43% on large tables, the browser demo at most 42% ([ACCURACY.md](ACCURACY.md)). For such pages get the original PDF or spreadsheet. tesseract failed badly on the same scans, so quality off macOS is much lower.
 - A column with no outer vertical border is kept only when the horizontal rules extend over it. Text outside any rule can be dropped, and the checksum will not notice (it compares inside the detected box only).
 - Tables with no ruling lines at all are not detected by default. Statement-style tables with one rule under the header are found with `--unruled` (totals matched on a 3-page, 90-row synthetic statement; no false hits on a 137-page press release; about 1% extra time); tables without even that rule are still missed. Title boxes can show up as extra sheets. Amounts in the header row stay text.
 
