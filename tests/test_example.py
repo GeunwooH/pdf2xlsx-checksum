@@ -180,3 +180,18 @@ def test_version_matches_package_metadata():
     out = subprocess.run([sys.executable, str(ROOT / "pdf2xlsx.py"), "--version"], capture_output=True, text=True, check=True).stdout
     meta = _re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(), _re.M).group(1)
     assert out.strip() == f"pdf2xlsx {meta}"
+
+
+def test_cli_rejects_empty_and_non_pdf_inputs_with_plain_error(tmp_path):
+    for name, contents in (("empty.pdf", b""), ("not-a-pdf.pdf", b"this is not a PDF")):
+        source = tmp_path / name
+        source.write_bytes(contents)
+        out = tmp_path / "out.xlsx"
+        run = subprocess.run(
+            [sys.executable, str(ROOT / "pdf2xlsx.py"), str(source), str(out)],
+            capture_output=True, text=True,
+        )
+        assert run.returncode == 2
+        assert "cannot read input PDF" in run.stderr
+        assert "Traceback" not in run.stderr
+        assert not out.exists()
