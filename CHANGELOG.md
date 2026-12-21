@@ -8,6 +8,10 @@
 - `CITATION.cff`와 이 `CHANGELOG.md`, 한/영 기여 안내 `CONTRIBUTING.md`를 추가했습니다.
 - v0.1.8 릴리스에 wheel과 sdist 파일을 올렸습니다. git이 없는 PC에서도 wheel 주소로 설치할 수 있습니다.
 
+## [0.1.17] - 2026-12-21
+### Added
+- `--labels ko|en`: 검산 시트 이름·머리글·상태(`확인 필요`)·참고 문구와 `--single-sheet`의 시트 이름·표 제목을 영어로 씁니다. 기본은 한국어이고 출력은 v0.1.16과 셀 하나까지 같습니다(PDF 8개 × 기본·`--single-sheet`·`--unruled`). 표 데이터와 OCR 언어(`--lang`)는 바뀌지 않습니다. English workbook labels with `--labels en` (#2, #7, thanks @smrdhe).
+
 ## [0.1.16] - 2026-12-21
 ### Fixed
 - `--unruled`: 밑줄 친 제목 아래 두 단으로 놓인 본문·그래프 설명(인구총조사 보도자료 137쪽 중 5곳)을 표로 잡던 문제를 고쳤습니다. 데이터 행의 절반 이상에 숫자가 있어야 표로 봅니다(테스트 추가). 그 보도자료는 이제 `--unruled`를 켜도 v0.1.11과 셀 하나까지 같습니다. Prose under an underlined heading is no longer taken as a statement table.
