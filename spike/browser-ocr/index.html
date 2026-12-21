@@ -21,7 +21,7 @@ async function eraseLines(src, minRun = 80) {
   for (let i = 0; i < W * H; i++) if (kill[i]) { p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = 255; }
   g.putImageData(d, 0, 0); return c;
 }
-window.run = async (img, psm = '6', erase = true, langs = 'kor+eng') => {
+window.run = async (img, psm = '6', erase = true, langs = 'kor+eng', joinHangul = true) => {
   if (erase) img = await eraseLines(img);
   const t0 = performance.now();
   const worker = await Tesseract.createWorker(langs, 1, {
@@ -37,6 +37,18 @@ window.run = async (img, psm = '6', erase = true, langs = 'kor+eng') => {
     if (text && w.confidence > 10) words.push({ x0: w.bbox.x0, x1: w.bbox.x1, top: w.bbox.y0, bottom: w.bbox.y1, text });
   }
   await worker.terminate();
+  // Tesseract often returns Korean words split per syllable ("매 출 총 이익"). Join neighbours on the same
+  // line when both are Hangul-only and the gap is under half a glyph height (labels have no inner spaces).
+  const hangul = (s) => /^[\uAC00-\uD7A3]+$/.test(s);
+  const joined = [];
+  for (const w of words) {
+    const p = joined[joined.length - 1];
+    const h = Math.min(w.bottom - w.top, p ? p.bottom - p.top : Infinity);
+    if (joinHangul && p && hangul(p.text) && hangul(w.text) && Math.abs((p.top + p.bottom) - (w.top + w.bottom)) / 2 < h / 2 && w.x0 - p.x1 >= 0 && w.x0 - p.x1 < h * 0.5)
+      Object.assign(p, { x1: w.x1, top: Math.min(p.top, w.top), bottom: Math.max(p.bottom, w.bottom), text: p.text + w.text });
+    else joined.push({ ...w });
+  }
+  words.length = 0; words.push(...joined);
   return { loadMs: Math.round(t1 - t0), ocrMs: Math.round(t2 - t1), words };
 };
 document.getElementById('log').textContent = 'ready';

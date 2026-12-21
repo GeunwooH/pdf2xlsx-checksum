@@ -29,8 +29,9 @@ python spike/browser-ocr/grid.py
 | recognize one A4 page, 200 dpi | 470–572 ms |
 | numeric cells exact (word tokens) | 21/21 |
 | grid from `ocr_tables(words=...)` | 8×4, same shape as the truth |
-| cells exact | 24/32 |
-| cells exact ignoring spaces | 32/32 (the 8 misses are Korean labels split per syllable, e.g. `매 출 총 이익`) |
+| cells exact, raw Tesseract words | 24/32 (the 8 misses are Korean labels split per syllable, e.g. `매 출 총 이익`) |
+| cells exact, after joining adjacent Hangul-only words (gap < half a glyph height) | 30/32 (left: `2024 년`, `2025 년` — digit + Hangul) |
+| cells exact ignoring spaces | 32/32 |
 | without erasing ruling lines | 1/32 cell tokens — the line-erase step is required |
 | `kor` only (no `eng`) | 18/21 numeric cells, load 148 ms |
 
