@@ -267,6 +267,9 @@ def unruled_tables(page, min_width=0.4, min_gap=8, line_tol=3.0):
         grid = unruled_grid(lines[:1], seps) + unruled_grid(lines[1:], seps)
         if sum(bool(v) for v in grid[0]) < 2:
             continue
+        # Prose or chart captions under an underline also line up; a statement has amounts on most rows.
+        if sum(any(parse_number(v) for v in row) for row in grid[1:]) * 2 < len(grid) - 1:
+            continue
         grid, merges = prune(grid, [])
         bbox = (rule["x0"], min(w["top"] for w in lines[0]), rule["x1"], last)
         res.append({"grid": grid, "merges": merges, "bbox": bbox, "src_words": [w["text"] for w in table_words],

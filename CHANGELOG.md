@@ -8,6 +8,10 @@
 - `CITATION.cff`와 이 `CHANGELOG.md`, 한/영 기여 안내 `CONTRIBUTING.md`를 추가했습니다.
 - v0.1.8 릴리스에 wheel과 sdist 파일을 올렸습니다. git이 없는 PC에서도 wheel 주소로 설치할 수 있습니다.
 
+## [0.1.16] - 2026-12-21
+### Fixed
+- `--unruled`: 밑줄 친 제목 아래 두 단으로 놓인 본문·그래프 설명(인구총조사 보도자료 137쪽 중 5곳)을 표로 잡던 문제를 고쳤습니다. 데이터 행의 절반 이상에 숫자가 있어야 표로 봅니다(테스트 추가). 그 보도자료는 이제 `--unruled`를 켜도 v0.1.11과 셀 하나까지 같습니다. Prose under an underlined heading is no longer taken as a statement table.
+
 ## [0.1.15] - 2026-12-21
 ### Fixed
 - 낱말 사이에 제어 문자(`\x01`)를 넣은 PDF(실제 거래명세서에서 발견)에서 변환 전체가 `IllegalCharacterError`로 멈추던 문제를 고쳤습니다. 글자 칸의 제어 문자는 공백으로 바꿉니다(테스트 추가). 기존 시험 PDF 10개의 결과는 셀 하나까지 같습니다. Control characters between words no longer crash the conversion.

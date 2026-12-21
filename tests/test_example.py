@@ -232,3 +232,13 @@ def test_unruled_statement_needs_flag_and_keeps_every_amount(tmp_path):
     assert sum(r[2] or 0 for r in rows) == 11676180 and sum(r[3] or 0 for r in rows) == 27235940
     # A memo wrapped onto a second line stays in its own row instead of becoming an extra row.
     assert ("2026-11-02", "카드대금 (12월 결제분, 할부 3개월 중 2회차)", 179710, None, 3870670, "모바일") in rows
+
+
+def test_unruled_skips_underlined_prose(tmp_path):
+    # Press releases underline a heading and then set two columns of prose and chart captions;
+    # those line up too, but rows without amounts are not a statement (tests/data/underlined-prose.pdf,
+    # built by tests/data/make_underlined_prose.py).
+    out = tmp_path / "prose.xlsx"
+    run = subprocess.run([sys.executable, str(ROOT / "pdf2xlsx.py"), str(ROOT / "tests" / "data" / "underlined-prose.pdf"),
+                          str(out), "--ocr", "off", "--unruled"], capture_output=True, text=True, check=True)
+    assert "tables=0" in run.stdout
