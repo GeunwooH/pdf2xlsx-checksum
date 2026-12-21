@@ -1,0 +1,124 @@
+name: windows-exe
+
+# Builds pdf2xlsx.exe (PyInstaller, one folder) on windows-latest, checks that it writes the same
+# workbooks as the Linux CLI for every regression PDF, and attaches the zip + SHA-256 to a published
+# release. No code signing: Windows SmartScreen may warn on first run (see docs/windows.md).
+on:
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  linux-output:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python tests/regression/outputs.py write linux-out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-out
+          path: linux-out/
+
+  windows-exe:
+    needs: linux-output
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt pyinstaller
+      - run: pyinstaller --noconfirm --onedir --console --name pdf2xlsx pdf2xlsx.py
+      - name: Windows exe output equals Linux CLI output
+        run: |
+          python tests/regression/outputs.py write win-out --cmd dist/pdf2xlsx/pdf2xlsx.exe
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-out
+          path: linux-out
+      - run: python tests/regression/outputs.py compare linux-out win-out
+      - name: Package zip and SHA-256
+        shell: pwsh
+        run: |
+          $ver = (& dist/pdf2xlsx/pdf2xlsx.exe --version).Split(" ")[1]
+          $name = "pdf2xlsx-$ver-windows-x64"
+          New-Item -ItemType Directory pkg/$name | Out-Null
+          Copy-Item -Recurse dist/pdf2xlsx pkg/$name/pdf2xlsx
+          Copy-Item windows/drop-pdf-here.bat, LICENSE pkg/$name/
+          Copy-Item docs/windows.md pkg/$name/README-windows.md
+          Compress-Archive -Path pkg/$name -DestinationPath "$name.zip"
+          $hash = (Get-FileHash "$name.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  $name.zip" | Set-Content -NoNewline -Encoding ascii "$name.zip.sha256"
+          Get-Content "$name.zip.sha256"
+      - name: Drop a PDF on the .bat and take screenshots for the guide
+        shell: pwsh
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Shot($path) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save($path)
+          }
+          $pkg = (Get-ChildItem pkg -Directory)[0].FullName
+          $demo = "C:\pdf2xlsx-demo"
+          Copy-Item -Recurse $pkg $demo
+          Copy-Item examples/census-2024-tables.pdf "$demo\인구 통계.pdf"
+          New-Item -ItemType Directory shots | Out-Null
+          Start-Process explorer.exe $demo
+          Start-Sleep 4
+          Shot shots/1-before.png
+          Start-Process cmd.exe -ArgumentList "/c `"`"$demo\drop-pdf-here.bat`" `"$demo\인구 통계.pdf`"`""
+          Start-Sleep 15
+          Shot shots/2-console.png
+          Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Process explorer.exe $demo
+          Start-Sleep 4
+          Shot shots/3-after.png
+          if (-not (Test-Path "$demo\인구 통계.xlsx")) { throw "the .bat did not write 인구 통계.xlsx" }
+          python -c "import openpyxl,sys; wb=openpyxl.load_workbook(sys.argv[1]); print(wb.sheetnames); assert wb.sheetnames[0] == '검산'" "$demo\인구 통계.xlsx"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-zip
+          path: |
+            pdf2xlsx-*-windows-x64.zip
+            pdf2xlsx-*-windows-x64.zip.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: shots/
+
+  attach:
+    if: github.event_name == 'release'
+    needs: windows-exe
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-zip
+      - name: Zip version must match the release tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: test -f "pdf2xlsx-${TAG#v}-windows-x64.zip"
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" pdf2xlsx-*-windows-x64.zip pdf2xlsx-*-windows-x64.zip.sha256 --repo "$GITHUB_REPOSITORY" --clobber

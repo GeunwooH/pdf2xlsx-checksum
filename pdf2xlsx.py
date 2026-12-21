@@ -718,6 +718,11 @@ def main():
             detail = "the file is empty, damaged, or is not a valid PDF; check the input file"
         print(f"pdf2xlsx: cannot read input PDF: {detail}.", file=sys.stderr)
         return 2
+    except ImportError:
+        print("pdf2xlsx: this PDF has scanned pages, and no OCR engine is installed; install ocrmac (macOS) "
+              "or pytesseract with tesseract, use --ocr off to skip them, or try the browser demo's OCR beta.",
+              file=sys.stderr)
+        return 2
 
     wb = Workbook()
     chk = wb.active

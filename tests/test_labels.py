@@ -64,3 +64,18 @@ def test_english_warnings_are_localized_without_changing_checksum_logic(tmp_path
     rows = list(openpyxl.load_workbook(out)["Checksum"].values)
     assert rows[1][11] == "Needs review"
     assert rows[1][13] == "Possible title box"
+
+
+def test_scanned_page_without_ocr_engine_is_a_plain_error(tmp_path, monkeypatch, capsys):
+    monkeypatch.syspath_prepend(str(ROOT))
+    import pdf2xlsx
+
+    def no_engine(pil, lang):
+        raise ModuleNotFoundError("No module named 'pytesseract'")
+
+    monkeypatch.setattr(pdf2xlsx, "ocr_words", no_engine)
+    monkeypatch.setattr(sys, "argv", ["pdf2xlsx", str(ROOT / "examples" / "census-2024-tables.pdf"),
+                                      str(tmp_path / "scan.xlsx"), "--ocr", "force", "--pages", "1"])
+    assert pdf2xlsx.main() == 2
+    assert "no OCR engine is installed" in capsys.readouterr().err
+    assert not (tmp_path / "scan.xlsx").exists()
