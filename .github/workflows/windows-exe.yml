@@ -81,7 +81,7 @@ jobs:
           Start-Process explorer.exe $demo
           Start-Sleep 4
           Shot shots/1-before.png
-          Start-Process cmd.exe -ArgumentList "/c", "`"$demo\drop-pdf-here.bat`" `"$demo\인구 통계.pdf`""
+          Start-Process cmd.exe -ArgumentList "/c `"`"$demo\drop-pdf-here.bat`" `"$demo\인구 통계.pdf`"`""
           Start-Sleep 15
           Shot shots/2-console.png
           Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force
