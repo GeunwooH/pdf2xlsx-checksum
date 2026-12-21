@@ -59,6 +59,44 @@ US Census Bureau 「New Residential Construction, November 2026」 PDF 7쪽(퍼�
 - 브라우저는 명령줄보다 2~2.5배 느렸고(가장 긴 것 35초), 내려받은 엑셀은 10개 모두 명령줄 v0.1.10 결과와 시트 수·셀 값·병합이 같았습니다.
 - 데모가 읽지 못하는 파일(암호가 걸린 PDF, 글자층이 없는 스캔본, 빈 파일, 확장자만 `.pdf`인 CSV)은 이제 무엇이 문제이고 무엇을 해 볼지 한/영으로 알려 줍니다.
 
+### 브라우저 데모 OCR 베타: 복사본·휴대폰 사진 모양 5쪽 (2026-12-21, 데모 0ce364e)
+
+[브라우저 데모](https://geunwooh.github.io/data-portfolio/demo/)의 '스캔본 OCR (베타)'(Tesseract.js 7, 칸 선 지우기 후 PSM 6)를 실제 복사본·휴대폰 사진에 가깝게 망가뜨린 쪽으로 시험했습니다. **결론: 이런 쪽에서는 쓸 만한 표가 나오지 않습니다.** 표 모양이 정답과 같은 쪽이 0개였고, 숫자는 많아야 42%만 맞았습니다.
+
+- 원본: 공개 개찰결과 PDF 4개(강원연구원 개찰결과보고서, IBK서비스 2025·2026 개찰결과표, 물품 개찰결과 상세조회)와 2024 인구주택총조사 보도자료 14쪽. 모두 글자층이 있어, 같은 쪽을 `--ocr off`로 바꾼 결과를 정답으로 썼습니다.
+- 만든 방법: 150dpi 흑백 렌더 → 복사본은 1.0~1.5° 기울기, 제본 쪽 그림자 띠, 복사기 대비, JPEG 품질 70. 사진은 2.5~4.0° 기울기, 원근 왜곡(2.5~4%), 한쪽 모서리로 어두워지는 조명, 흐림, JPEG 품질 55. 같은 렌더를 망가뜨리지 않은 '깨끗한' 이미지 PDF도 함께 돌렸습니다. 스크립트: `tools/ocr-photo-bench/`.
+- 채점: 숫자는 정답 표의 두 자리 이상 숫자가 OCR 표 어딘가에 같은 값으로 있으면 맞음(중복은 개수만큼), 셀은 정답 칸 글자(공백 제외)가 OCR 표의 한 칸과 통째로 같으면 맞음(위치 무시), 틀린 숫자는 OCR 표에만 있는 숫자 수입니다.
+- 시간은 OCR 한 쪽 처리 시간(엔진 내려받기 제외)이고, Apple M4에서 Bun.WebView(WebKit)와 헤드리스 Chrome 159로 쟀습니다. 두 브라우저의 결과 엑셀은 셀 하나까지 같았습니다. Firefox는 이 맥에 없어 재지 못했습니다.
+
+| 쪽 | 모양 | 정답 표 / 같은 모양 | 숫자 맞음 | 틀린·없는 숫자 | 셀 맞음 | WebKit / Chrome |
+|---|---|---|---|---|---|---|
+| 강원연구원 개찰결과보고서 | 복사본 1.5° | 6 / 0 | 1/18 | 3 | 4/65 | 1.29초 / 1.32초 |
+| 〃 | 깨끗한 이미지 | 6 / 0 | 7/18 | 0 | 5/65 | 1.13초 / 1.07초 |
+| IBK서비스 2025 개찰결과표 | 사진 2.5° | 3 / 0 | 8/376 | 17 | 1/416 | 7.84초 / 7.57초 |
+| 〃 | 깨끗한 이미지 | 3 / 0 (표 0개) | 0/376 | 0 | 0/416 | 10.17초 / 9.14초 |
+| IBK서비스 2026 개찰결과표 | 복사본 1.0° | 2 / 0 | 35/84 | 5 | 43/102 | 1.85초 / 1.76초 |
+| 〃 | 깨끗한 이미지 | 2 / 0 | 35/84 | 5 | 37/102 | 1.77초 / 1.59초 |
+| 물품 개찰결과 상세조회 | 사진 3.5° | 1 / 0 | 숫자 칸 없음 | 3 | 0/12 | 4.64초 / 4.30초 |
+| 〃 | 깨끗한 이미지 | 1 / 0 | 숫자 칸 없음 | 2 | 0/12 | 0.94초 / 0.88초 |
+| 인구주택총조사 14쪽 | 사진 4.0° | 1 / 0 | 34/259 | 96 | 10/388 | 5.43초 / 5.27초 |
+| 〃 | 깨끗한 이미지 | 1 / 0 | 24/259 | 80 | 0/388 | 4.54초 / 4.32초 |
+| 비교: 데모 예제 `scanned-3p.pdf` | 합성 스캔 0.6~1.1° | 3 / 3 | 54/54 | 0 | 84/84 (공백·쉼표 무시) | 0.38~0.51초 / 0.36~0.50초 |
+
+**어디서 실패하는가 (그대로 적음)**
+
+1. **연한 회색 칸 선**: IBK 2025 표는 칸 선이 회색이라 깨끗한 이미지에서도 칸 선을 찾지 못해 표가 0개였습니다(데모는 밝기 150 미만만 선으로 봄). 사진으로 찍어 전체가 어두워지면 오히려 선이 잡히지만, 그림자까지 선으로 잡아 표 하나로 뭉쳤습니다.
+2. **한 쪽에 표가 여럿이고 칸이 촘촘한 양식**: 개찰결과보고서(표 6개)와 인구총조사 14쪽(18열)은 표 경계와 열을 제대로 나누지 못해, 깨끗한 이미지에서도 숫자의 9~39%만 맞았습니다. 데모 예제처럼 4열짜리 굵은 선 표에서 나온 54/54는 이런 양식에는 맞지 않습니다.
+3. **기울기 2° 넘는 사진**: 기울기 보정이 ±2°까지만 찾아, 2.5~4° 사진은 덜 펴진 채로 읽혔습니다.
+4. **깨끗한 쪽이 더 나쁜 경우**: 인구총조사·IBK 2026은 망가뜨린 쪽 숫자가 깨끗한 쪽과 같거나 더 많이 맞았습니다. 망가짐보다 표 구조 쪽 문제가 더 크다는 뜻입니다.
+5. 시간: 큰 표는 한 쪽에 4~10초 걸렸고, 표를 못 찾는 쪽이 가장 오래 걸렸습니다.
+
+**값싼 전처리 3가지도 시험했고, 넣지 않았습니다.** (a) 흐린 배경으로 나누어 그림자를 지우고 대비를 늘리기, (b) 기울기 보정을 ±5°로 넓히기, (c) 둘 다. 같은 데모로 위 10쪽과 예제를 다시 돌렸습니다.
+
+- (a)는 IBK 2025 깨끗한 쪽을 0 → 94/376으로 올렸지만, 같은 표의 사진은 틀린 숫자가 17 → 80개로 늘었고 예제 `scanned-3p.pdf`는 54/54 → 21/54(2·3쪽 표 0개)로 떨어졌습니다.
+- (b)는 예제를 54/54 → 0/54로 떨어뜨렸고, 인구총조사 사진의 숫자도 34 → 25로 줄었습니다.
+- (c)는 IBK 2025 사진을 8 → 99개 맞게 했지만 틀린 숫자가 106개였습니다.
+- 셋 모두 '깨끗한 쪽 결과는 그대로 두고 사진만 낫게' 하는 조건을 지키지 못했습니다. 그래서 데모에는 넣지 않고, 이 쪽들은 명령줄 도구(macOS Vision OCR) 또는 원본 PDF·엑셀을 구하는 쪽을 권합니다.
+
 ## 실패와 한계 (그대로 적음)
 
 0. **스캔 결과는 실행할 때마다 조금 달라질 수 있습니다.** 같은 합성 스캔본(3번)을 같은 코드로 여러 번 돌리면 macOS Vision OCR이 괘선·글자를 매번 조금씩 다르게 읽어, 잡히는 표 수가 0~2개로 바뀌었습니다(2026-12-21). 스캔본은 결과를 한 번 더 열어 표가 다 잡혔는지 확인하세요.
@@ -77,6 +115,6 @@ US Census Bureau 「New Residential Construction, November 2026」 PDF 7쪽(퍼�
 
 # Accuracy log (English summary)
 
-Text PDFs: every table matched (44 + 246 + 902 = 1,192 of 1,192 on v0.1.7 numbers). Synthetic scans: 91.5% (200 dpi, noisy) and 96.6% (300 dpi) of 118 numbers correct, always flagged for review. Only synthetic scans were tested; tesseract failed on them, so non-macOS scan quality is much lower. Unruled tables, sub-columns without vertical lines, title boxes and amounts in header rows are known weak spots (see the Korean list above).
+Text PDFs: every table matched (44 + 246 + 902 = 1,192 of 1,192 on v0.1.7 numbers). Synthetic scans: 91.5% (200 dpi, noisy) and 96.6% (300 dpi) of 118 numbers correct, always flagged for review. Only synthetic scans were tested; tesseract failed on them, so non-macOS scan quality is much lower. Browser demo OCR beta on 5 synthetic photocopy / phone-photo pages from public PDFs (150 dpi, 1-4 deg tilt, perspective, shadow, JPEG): no page gave the right table shape, at most 42% of numbers were right (34/259 on a census page, 1/18 to 35/84 elsewhere), light-gray rules gave 0 tables even on the clean render, 1-10 s per page in WebKit and headless Chrome (identical results); three cheap preprocessing steps (shadow flattening, +-5 deg deskew, both) helped some pages but broke the demo sample (54/54 to 21/54 or 0/54), so none was added. Unruled tables, sub-columns without vertical lines, title boxes and amounts in header rows are known weak spots (see the Korean list above).
 
 2026-12-21, v0.1.10: 10 more unseen PDFs (9 Statistics Korea releases + 1 synthetic bank statement with a two-row merged header), run in both the CLI and the browser demo. All 327 tables passed the checksum, but two releases had 19 numbers left as text: the first row of a table box under a separately boxed header was treated as a header. v0.1.10 treats such a row as data unless it is a row of years; the other 8 PDFs and both public examples are cell-for-cell unchanged. The browser demo produced the same workbook as the CLI for all 10 (2-2.5x slower). The statement's debit/credit totals and closing balance matched the generator.
