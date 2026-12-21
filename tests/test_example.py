@@ -51,6 +51,25 @@ def test_parse_number_formats():
     assert parse_number("abc") is None
 
 
+def test_table_box_starting_with_a_data_row_keeps_numbers():
+    # Statistics Korea PDFs draw the header in its own box, so the next box starts with
+    # "C. 제조업 537,580 504,728 -32,852 -6.1"; that row was written as text like a header.
+    sys.path.insert(0, str(ROOT))
+    from openpyxl import Workbook
+    from pdf2xlsx import write_table
+
+    ws = Workbook().active
+    grid = [[None, "C. 제조업", "537,580", "504,728", "-32,852", "-6.1"],
+            [None, "금형 제조업", "14,520", "13,328", "-1,192", "-8.2"]]
+    nums, _ = write_table(ws, {"grid": grid, "merges": []})
+    assert [c.value for c in ws[1]][2:] == [537580, 504728, -32852, -6.1]
+    assert len(nums) == 8
+    # A header of years stays a header.
+    ws = Workbook().active
+    write_table(ws, {"grid": [[None, "2023", "2024"], ["계", "1,000", "1,200"]], "merges": []})
+    assert [c.value for c in ws[1]] == [None, "2023", "2024"]
+
+
 def test_number_split_by_space_before_comma():
     # Some PDFs (e.g. bid-result tables) render "1,850,582" as "1 ,850,582" or as two words "1" ",850,582".
     sys.path.insert(0, str(ROOT))
