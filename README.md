@@ -109,6 +109,8 @@ PDF가 아닌 CSV·엑셀 취합 작업에도 같은 검산을 하고 싶다면 
 
 검산이 `OK`인데 행 제목 열이 빠졌던 사례와 고친 과정: [검산이 OK인데 열이 빠졌다](https://geunwooh.github.io/data-portfolio/checksum-ok-but-column-missing.html). 검산 시트가 무엇을 잡고 무엇을 못 잡는지는 [PDF 표를 엑셀로 옮길 때 검산 시트가 필요한 이유](https://geunwooh.github.io/data-portfolio/why-checksum-sheet.html)에 정리했습니다.
 
+실제 공공기관 PDF 사례: IBK서비스가 공개한 개찰결과표 PDF 1쪽을 변환하면 표 3개가 시트 3개로 나뉘고, 개찰순위표 45개 업체의 숫자 135개가 원문과 모두 일치합니다(검산 3/3 OK). 결과와 한계는 [포트폴리오 사례 I](https://geunwooh.github.io/data-portfolio/#i)에 있습니다.
+
 직접 시험한 결과입니다(2026-12). 자세한 표는 [ACCURACY.md](ACCURACY.md)에 있습니다.
 
 - **텍스트 PDF**: 견적서(6쪽), 감사보고서(84쪽), 인구총조사 보도자료(137쪽 중 9쪽)에서 검산이 모두 `OK`였습니다. 숫자 1,192개 중 1,192개가 원문과 같았고(v0.1.7 기준), 84쪽 전체 변환에 약 2초가 걸렸습니다.
@@ -199,6 +201,8 @@ Both tables have no left outer border; the table box is widened to where the hor
 ## Accuracy and limits
 
 Write-up of a case where the checksum said OK while a column was missing: [The checksum said OK. A column was missing.](https://geunwooh.github.io/data-portfolio/checksum-ok-but-column-missing.html)
+
+Real public-sector PDF case: a one-page bid-result table published by IBK Service converts into 3 sheets; all 135 numbers of the 45-bidder ranking match the PDF text (3/3 checks OK). Result and limits: [portfolio case I](https://geunwooh.github.io/data-portfolio/#i).
 
 Tested 2026-12; details in [ACCURACY.md](ACCURACY.md).
 
