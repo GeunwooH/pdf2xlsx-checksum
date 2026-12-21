@@ -195,3 +195,22 @@ def test_cli_rejects_empty_and_non_pdf_inputs_with_plain_error(tmp_path):
         assert "cannot read input PDF" in run.stderr
         assert "Traceback" not in run.stderr
         assert not out.exists()
+
+
+def test_unruled_statement_needs_flag_and_keeps_every_amount(tmp_path):
+    pdf = ROOT / "examples" / "unruled-statement.pdf"
+    out = tmp_path / "plain.xlsx"
+    run = subprocess.run([sys.executable, str(ROOT / "pdf2xlsx.py"), str(pdf), str(out), "--ocr", "off"],
+                         capture_output=True, text=True, check=True)
+    assert "tables=0" in run.stdout
+
+    out = tmp_path / "unruled.xlsx"
+    run = subprocess.run([sys.executable, str(ROOT / "pdf2xlsx.py"), str(pdf), str(out), "--ocr", "off", "--unruled"],
+                         capture_output=True, text=True, check=True)
+    assert "tables=1 check_ok=1/1" in run.stdout
+    rows = list(openpyxl.load_workbook(out)["T01_p1"].iter_rows(values_only=True))
+    assert rows[0] == ("거래일자", "적요", "출금", "입금", "잔액")
+    assert rows[1] == ("2026-11-01", "급여 입금", None, 3200000, 4200000)
+    assert rows[2] == ("2026-11-02", "카드 대금", 412300, None, 3787700)
+    assert len(rows) == 9 and rows[-1][-1] == 3149564
+    assert sum(r[2] or 0 for r in rows[1:]) == 1063640 and sum(r[3] or 0 for r in rows[1:]) == 3213204

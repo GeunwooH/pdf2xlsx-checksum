@@ -75,6 +75,7 @@ pip install https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1
 | `--dpi` | `300` | OCR용 렌더 해상도입니다. |
 | `--lang` | `kor+eng` | OCR 언어입니다. |
 | `--single-sheet` | 꺼짐 | 모든 표를 `표` 시트 하나에 위아래로 이어 붙입니다. 표마다 `T01_p3 (3쪽)` 같은 제목 행이 들어갑니다. 검산 시트는 그대로입니다. |
+| `--unruled` | 꺼짐 | 괙선 표를 못 찾은 텍스트 쪽에서, 은행 거래내역처럼 머리글 아래 가로선 하나만 있고 칸 선이 없는 표를 찾습니다. 열은 글자 사이의 빈 간격으로 나눕니다. 검산 시트 `방식` 칸에 `unruled`로 표시됩니다. |
 
 실행이 끝나면 `tables=2 check_ok=2/2 -> 결과.xlsx`처럼 표 개수와 검산 통과 개수를 출력합니다.
 
@@ -210,10 +211,12 @@ pip install https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1
 ## Usage
 
 ```bash
-.venv/bin/python pdf2xlsx.py in.pdf out.xlsx [--pages 1-3,7] [--ocr auto|force|off] [--dpi 300] [--lang kor+eng] [--single-sheet]
+.venv/bin/python pdf2xlsx.py in.pdf out.xlsx [--pages 1-3,7] [--ocr auto|force|off] [--dpi 300] [--lang kor+eng] [--single-sheet] [--unruled]
 ```
 
 `--single-sheet` stacks every table into one sheet named `표`, each under a `T01_p3 (3쪽)` title row. The checksum sheet is the same.
+
+`--unruled` (off by default): on text pages where no ruled table is found, look for statement-style tables with one rule under the header and no cell lines (many bank statements). Columns are split at the empty gaps between words; such tables show `unruled` in the checksum sheet's method column. Example: `examples/unruled-statement.pdf`.
 
 It prints `tables=N check_ok=K/N -> out.xlsx`.
 
