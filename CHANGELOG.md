@@ -3,6 +3,9 @@
 이 프로젝트의 버전별 변경 사항입니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다. 모든 버전은 PyPI가 아니라 GitHub 태그로 배포됩니다: `pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@<태그>"`.
 
 ## [Unreleased]
+### Fixed
+- 결과 파일 이름에 콘솔 코드 페이지(cp1252·cp949 등)로 쓸 수 없는 글자가 있으면, 엑셀을 다 저장한 뒤 마지막 줄을 출력하다 `UnicodeEncodeError`로 종료 코드 1이 나던 문제를 고쳤습니다. 출력할 수 없는 글자는 `?`로 바뀌고 종료 코드는 0입니다(xlmerge와 같은 방식, 테스트 추가). Windows exe에서 출력을 파일로 넘길 때 생겼습니다.
+- Windows `drop-pdf-here.bat`: 변환하지 못한 PDF가 있으면 마지막 줄이 "끝났습니다 … OK인지 확인하세요" 대신 "PDF N개를 변환하지 못했습니다"로 끝납니다. 여러 개를 한꺼번에 놓았을 때 실패를 놓치지 않게 하려는 것입니다. CI가 깨진 PDF와 정상 PDF를 함께 넣어 이 문구와 정상 PDF의 결과 파일을 확인합니다.
 
 ## [0.1.18] - 2026-12-22
 ### Fixed
