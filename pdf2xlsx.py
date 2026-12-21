@@ -213,7 +213,12 @@ def unruled_tables(page, min_width=0.4, min_gap=8, line_tol=3.0):
             for w in sorted(line, key=lambda w: w["x0"]):
                 cx = (w["x0"] + w["x1"]) / 2
                 row[next((i for i in range(nc) if seps[i] <= cx < seps[i + 1]), nc - 1)].append(w["text"])
-            grid.append([" ".join(c) for c in row])
+            cells = [" ".join(c) for c in row]
+            # A wrapped memo: no first-column value and no number, so it continues the row above.
+            if len(grid) > 1 and not cells[0] and not any(parse_number(v) for v in cells):
+                grid[-1] = [f"{a} {b}".strip() for a, b in zip(grid[-1], cells)]
+            else:
+                grid.append(cells)
         if sum(bool(v) for v in grid[0]) < 2:
             continue
         grid, merges = prune(grid, [])

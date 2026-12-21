@@ -8,6 +8,9 @@
 - `CITATION.cff`와 이 `CHANGELOG.md`, 한/영 기여 안내 `CONTRIBUTING.md`를 추가했습니다.
 - v0.1.8 릴리스에 wheel과 sdist 파일을 올렸습니다. git이 없는 PC에서도 wheel 주소로 설치할 수 있습니다.
 
+### Fixed
+- `--unruled`: 두 줄로 접힌 적요(메모)가 숫자 없는 빈 행으로 따로 나오던 문제를 고쳤습니다. 첫 칸이 비고 숫자가 없는 줄은 윗행에 이어 붙입니다(#6). Wrapped memo lines join the row above.
+
 ## [0.1.12] - 2026-12-21
 ### Added
 - `--unruled`: 괘선 표가 없는 텍스트 쪽에서 머리글 아래 가로선 하나만 있는 표(은행 거래내역 모양)를 찾습니다(#6). 기본은 꺼져 있고, 옵션을 켜도 기존 시험 PDF 10개의 결과는 셀 하나까지 같습니다. 합성 예제 `examples/unruled-statement.pdf`와 생성기, 테스트를 추가했습니다. Opt-in detection of statement-style tables without cell lines; on a 3-page, 90-row synthetic statement every row and total matches.
