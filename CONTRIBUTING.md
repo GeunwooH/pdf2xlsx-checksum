@@ -22,6 +22,7 @@ python3 -m venv .venv
 - 검산 결과(`OK`/`확인 필요`)는 이 도구의 약속입니다. 확신할 수 없는 값을 `OK`로 만드는 변경은 받지 않습니다.
 - README의 한국어·영어 설명을 함께 고쳐 주세요. 한쪽만 써도 괜찮고, 나머지는 제가 채웁니다.
 - CI(GitHub Actions)가 파이썬 3.10과 3.13에서 테스트를 돌립니다. 첫 PR은 제가 실행을 승인해야 돌기 시작합니다.
+- PR에서는 회귀 검사(`python tests/regression/check.py`)도 돕니다. `tests/regression/files.json`의 PDF 8개(공개·합성 6개는 저장소 안, 국가데이터처 PDF 2개는 URL과 sha256으로 내려받음)를 직전 릴리스 태그의 `pdf2xlsx.py`와 지금 코드로 기본 옵션 변환해 셀을 비교하고, 셀 하나라도 다르면 실패합니다. 기본 출력을 바꾸는 것이 목적인 PR이면 본문에 그렇다고 적어 주세요. 차이를 보고 제가 판단합니다.
 
 ## 브라우저 데모와 명령줄 결과 비교하기
 
@@ -57,6 +58,7 @@ Setup: Python 3.10+, then the commands above (`pip install -r requirements.txt p
 - Never turn an uncertain value into `OK` on the checksum sheet; that promise is the point of the tool.
 - Update the README in Korean and/or English; I can fill in the other language.
 - CI runs on Python 3.10 and 3.13; I approve the first run of a first-time contributor's PR.
+- Pull requests also run the regression check (`python tests/regression/check.py`): the 8 PDFs in `tests/regression/files.json` (6 public or synthetic files in the repo, 2 Statistics Korea PDFs downloaded by URL and sha256) are converted with default options by the latest release tag's `pdf2xlsx.py` and by your code, and any cell difference fails the job. If changing the default output is the point of your PR, say so in the description and I will review the differences.
 
 **Checking the browser demo against the CLI.** The [browser demo](https://geunwooh.github.io/data-portfolio/demo/) runs an unchanged copy of `pdf2xlsx.py` in Pyodide with `--ocr off` (`demo/` in [GeunwooH/data-portfolio](https://github.com/GeunwooH/data-portfolio)), so the same PDF must give the same workbook in both, cell for cell. If your PR changes conversion results: copy your `pdf2xlsx.py` into `data-portfolio/demo/`, serve that repo with `python3 -m http.server 8000`, convert a PDF at `http://localhost:8000/demo/` and download the result, convert the same PDF with `pdf2xlsx.py in.pdf cli.xlsx --ocr off`, then run `python tools/compare_xlsx.py browser.xlsx cli.xlsx`. It compares sheet names, non-empty cells and merged ranges, prints differing cells and exits 1 on any difference. Put the PDF name and its output line (`diff=0`) in the PR description. The demo does no OCR, so use PDFs with a text layer; the demo's "칸 선 없는 표도 찾기" checkbox is `--unruled`; compare any newer flag that is not in the demo UI yet without it.
 

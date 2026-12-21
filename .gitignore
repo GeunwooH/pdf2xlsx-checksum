@@ -3,3 +3,4 @@ __pycache__/
 *.xlsx
 .DS_Store
 !templates/*.xlsx
+tests/regression/.cache/
