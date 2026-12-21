@@ -3,6 +3,7 @@
 flat: divide by a blurred max-filtered background (removes shadows), then stretch contrast.
 desk: deskew over +-5 degrees (pdf2xlsx.deskew searches +-2).
 both: flat, then desk.
+adapt: adaptive threshold, black where darker than 0.88 x the 15 px box-blurred neighbourhood.
 
 usage: python make_variants.py <photos dir> <tag> [tag ...]   (reads <tag>.pdf, writes <tag>~<variant>.pdf)
 """
@@ -43,7 +44,12 @@ def wide_deskew(g):
     return g.rotate(best, resample=Image.Resampling.BICUBIC, fillcolor=255) if abs(best) > 0.05 else g
 
 
-VARIANTS = {"flat": flatten, "desk": wide_deskew, "both": lambda g: wide_deskew(flatten(g))}
+def adaptive(g, radius=15, k=0.88):
+    mean = np.asarray(g.filter(ImageFilter.BoxBlur(radius)), float)
+    return Image.fromarray(np.where(np.asarray(g, float) < mean * k, 0, 255).astype(np.uint8))
+
+
+VARIANTS = {"flat": flatten, "desk": wide_deskew, "both": lambda g: wide_deskew(flatten(g)), "adapt": adaptive}
 
 if __name__ == "__main__":
     root = Path(sys.argv[1])
