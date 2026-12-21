@@ -1,11 +1,12 @@
 """Write the default output of every regression PDF to a folder, or compare two such folders.
 
-usage: python tests/regression/outputs.py write DIR [--cmd EXE] [--downloads DIR]
+usage: python tests/regression/outputs.py write DIR [--cmd EXE] [--downloads DIR] [--no-download]
        python tests/regression/outputs.py compare DIR_A DIR_B
 
 `write` converts every PDF in tests/regression/files.json with default options, using pdf2xlsx.py
 under this Python or, with --cmd, another build of the same CLI (e.g. the Windows pdf2xlsx.exe).
-Each input gives <name>.xlsx plus <name>.exit (exit code and last error line).
+Each input gives <name>.xlsx plus <name>.exit (exit code and last error line). With --no-download only
+PDFs already in the downloads folder are used, so a second job can reuse exactly the first job's set.
 `compare` checks both folders file by file: exit codes, sheet names, cell values and merged ranges
 (tools/compare_xlsx.py). Exit code 1 on any difference or on a file present in only one folder.
 The windows-exe workflow uses it to show the .exe writes the same workbooks as the Linux CLI.
@@ -22,10 +23,13 @@ cells = runpy.run_path(str(ROOT / "tools" / "compare_xlsx.py"))["cells"]
 fetch = runpy.run_path(str(ROOT / "tests" / "regression" / "check.py"))["fetch"]
 
 
-def write(out, cmd, downloads):
+def write(out, cmd, downloads, download=True):
     spec = json.loads((ROOT / "tests/regression/files.json").read_text(encoding="utf-8"))
     pdfs = [ROOT / i["file"] for i in spec["committed"]]
     for item in spec["download"]:
+        if not download and not (downloads / item["file"]).exists():
+            print(f"SKIP {item['file']}: not in {downloads}")
+            continue
         p = fetch(item, downloads)
         if p is False:
             return 1
@@ -75,12 +79,13 @@ def main():
     w.add_argument("dir", type=Path)
     w.add_argument("--cmd", help="CLI to run instead of pdf2xlsx.py, e.g. dist/pdf2xlsx/pdf2xlsx.exe")
     w.add_argument("--downloads", type=Path, default=ROOT / "tests/regression/.cache")
+    w.add_argument("--no-download", action="store_true", help="use only PDFs already in --downloads")
     c = sub.add_parser("compare")
     c.add_argument("a", type=Path)
     c.add_argument("b", type=Path)
     a = ap.parse_args()
     if a.mode == "write":
-        return write(a.dir, [a.cmd] if a.cmd else None, a.downloads)
+        return write(a.dir, [a.cmd] if a.cmd else None, a.downloads, download=not a.no_download)
     return compare(a.a, a.b)
 
 
