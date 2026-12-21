@@ -198,6 +198,7 @@ def test_cli_rejects_empty_and_non_pdf_inputs_with_plain_error(tmp_path):
 
 
 def test_unruled_statement_needs_flag_and_keeps_every_amount(tmp_path):
+    # Two header rows on a grey box, one rule under them, 30 rows with no cell lines (#6).
     pdf = ROOT / "examples" / "unruled-statement.pdf"
     out = tmp_path / "plain.xlsx"
     run = subprocess.run([sys.executable, str(ROOT / "pdf2xlsx.py"), str(pdf), str(out), "--ocr", "off"],
@@ -209,8 +210,7 @@ def test_unruled_statement_needs_flag_and_keeps_every_amount(tmp_path):
                          capture_output=True, text=True, check=True)
     assert "tables=1 check_ok=1/1" in run.stdout
     rows = list(openpyxl.load_workbook(out)["T01_p1"].iter_rows(values_only=True))
-    assert rows[0] == ("거래일자", "적요", "출금", "입금", "잔액")
-    assert rows[1] == ("2026-11-01", "급여 입금", None, 3200000, 4200000)
-    assert rows[2] == ("2026-11-02", "카드 대금", 412300, None, 3787700)
-    assert len(rows) == 9 and rows[-1][-1] == 3149564
-    assert sum(r[2] or 0 for r in rows[1:]) == 1063640 and sum(r[3] or 0 for r in rows[1:]) == 3213204
+    assert rows[0] == ("거래일자", "적요", "출금", "입금", "잔액", "거래점")
+    assert rows[1] == ("2026-11-01", "편의점", 53800, None, 1196200, "모바일")
+    assert len(rows) == 31 and rows[-1] == ("2026-11-29", "편의점", 63900, None, 5689560, "모바일")
+    assert sum(r[2] or 0 for r in rows[1:]) == 5458250 and sum(r[3] or 0 for r in rows[1:]) == 9897810
