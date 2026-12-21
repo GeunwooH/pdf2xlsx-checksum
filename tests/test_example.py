@@ -51,6 +51,17 @@ def test_parse_number_formats():
     assert parse_number("abc") is None
 
 
+def test_number_split_by_space_before_comma():
+    # Some PDFs (e.g. bid-result tables) render "1,850,582" as "1 ,850,582" or as two words "1" ",850,582".
+    sys.path.insert(0, str(ROOT))
+    from pdf2xlsx import numeric_tokens, parse_number
+
+    assert parse_number("1 ,850,582") == (1850582, False)
+    assert parse_number("12, 345") == (12345, False)
+    assert numeric_tokens(["1", ",850,582", "7"]) == [1850582, 7]
+    assert numeric_tokens(["3", "1,234"]) == [3, 1234]
+
+
 def test_row_label_column_without_outer_border_is_kept(tmp_path):
     out = tmp_path / "census.xlsx"
     subprocess.run(
