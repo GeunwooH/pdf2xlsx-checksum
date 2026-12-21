@@ -38,7 +38,7 @@ cd ../data-portfolio && python3 -m http.server 8000      # http://localhost:8000
 # sheets same=True (3)  cells=783  diff=0  merges same=True
 ```
 
-`compare_xlsx.py`는 시트 이름, 값이 있는 셀, 병합 범위를 비교하고, 하나라도 다르면 다른 셀을 보여 주며 종료 코드 1을 냅니다. PR 본문에 어떤 PDF로 비교했는지와 이 한 줄을 적어 주세요. 데모는 스캔본 OCR을 하지 않으니 글자층이 있는 PDF로 비교합니다. 새 명령줄 옵션은 데모 화면에 아직 없을 수 있습니다. 그때는 옵션 없이 비교하면 됩니다.
+`compare_xlsx.py`는 시트 이름, 값이 있는 셀, 병합 범위를 비교하고, 하나라도 다르면 다른 셀을 보여 주며 종료 코드 1을 냅니다. PR 본문에 어떤 PDF로 비교했는지와 이 한 줄을 적어 주세요. 데모는 스캔본 OCR을 하지 않으니 글자층이 있는 PDF로 비교합니다. `--unruled`는 데모의 '칸 선 없는 표도 찾기' 체크박스와 같습니다. 데모 화면에 아직 없는 새 명령줄 옵션은 옵션 없이 비교하면 됩니다.
 
 ## 버그 신고
 
@@ -58,6 +58,6 @@ Setup: Python 3.10+, then the commands above (`pip install -r requirements.txt p
 - Update the README in Korean and/or English; I can fill in the other language.
 - CI runs on Python 3.10 and 3.13; I approve the first run of a first-time contributor's PR.
 
-**Checking the browser demo against the CLI.** The [browser demo](https://geunwooh.github.io/data-portfolio/demo/) runs an unchanged copy of `pdf2xlsx.py` in Pyodide with `--ocr off` (`demo/` in [GeunwooH/data-portfolio](https://github.com/GeunwooH/data-portfolio)), so the same PDF must give the same workbook in both, cell for cell. If your PR changes conversion results: copy your `pdf2xlsx.py` into `data-portfolio/demo/`, serve that repo with `python3 -m http.server 8000`, convert a PDF at `http://localhost:8000/demo/` and download the result, convert the same PDF with `pdf2xlsx.py in.pdf cli.xlsx --ocr off`, then run `python tools/compare_xlsx.py browser.xlsx cli.xlsx`. It compares sheet names, non-empty cells and merged ranges, prints differing cells and exits 1 on any difference. Put the PDF name and its output line (`diff=0`) in the PR description. The demo does no OCR, so use PDFs with a text layer; new CLI flags may not be in the demo UI yet, so compare without them.
+**Checking the browser demo against the CLI.** The [browser demo](https://geunwooh.github.io/data-portfolio/demo/) runs an unchanged copy of `pdf2xlsx.py` in Pyodide with `--ocr off` (`demo/` in [GeunwooH/data-portfolio](https://github.com/GeunwooH/data-portfolio)), so the same PDF must give the same workbook in both, cell for cell. If your PR changes conversion results: copy your `pdf2xlsx.py` into `data-portfolio/demo/`, serve that repo with `python3 -m http.server 8000`, convert a PDF at `http://localhost:8000/demo/` and download the result, convert the same PDF with `pdf2xlsx.py in.pdf cli.xlsx --ocr off`, then run `python tools/compare_xlsx.py browser.xlsx cli.xlsx`. It compares sheet names, non-empty cells and merged ranges, prints differing cells and exits 1 on any difference. Put the PDF name and its output line (`diff=0`) in the PR description. The demo does no OCR, so use PDFs with a text layer; the demo's "칸 선 없는 표도 찾기" checkbox is `--unruled`; compare any newer flag that is not in the demo UI yet without it.
 
 Bug reports: the command, its output, and if possible a small file that can be shared publicly. Please don't attach files with personal data.
