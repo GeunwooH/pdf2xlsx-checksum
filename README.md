@@ -45,6 +45,12 @@ pdf2xlsx 입력.pdf 결과.xlsx
 pip install "pdf2xlsx-checksum[ocr-mac] @ git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.8"
 ```
 
+git이 없는 PC에서는 릴리스에 올려 둔 wheel 파일 주소로 설치합니다.
+
+```bash
+pip install https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1.8/pdf2xlsx_checksum-0.1.8-py3-none-any.whl
+```
+
 스캔 PDF까지 다루려면 OCR 패키지를 하나 더 설치합니다. 텍스트 PDF만 쓴다면 필요 없습니다.
 
 ```bash
@@ -191,6 +197,8 @@ pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.8"
 pdf2xlsx --version   # pdf2xlsx 0.1.8
 # with scan OCR on macOS:
 pip install "pdf2xlsx-checksum[ocr-mac] @ git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.8"
+# no git on the machine? install the wheel attached to the release:
+pip install https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1.8/pdf2xlsx_checksum-0.1.8-py3-none-any.whl
 ```
 
 ## Usage
