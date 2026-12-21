@@ -90,6 +90,18 @@ US Census Bureau 「New Residential Construction, November 2026」 PDF 7쪽(퍼�
 4. **깨끗한 쪽이 더 나쁜 경우**: 인구총조사·IBK 2026은 망가뜨린 쪽 숫자가 깨끗한 쪽과 같거나 더 많이 맞았습니다. 망가짐보다 표 구조 쪽 문제가 더 크다는 뜻입니다.
 5. 시간: 큰 표는 한 쪽에 4~10초 걸렸고, 표를 못 찾는 쪽이 가장 오래 걸렸습니다.
 
+**같은 10쪽을 명령줄 도구로 (macOS Vision OCR, `--ocr force --dpi 300`)**: 데모 안내가 사진에는 명령줄 도구를 권하므로 같은 채점으로 비교했습니다. 숫자는 더 많이 맞았지만 **표 모양이 맞은 쪽은 역시 0개**였고, 사진에서는 틀린 숫자도 많았습니다. 쪽당 0.2~1.7초였습니다(첫 쪽은 Python 환경 준비가 섞여 26초로 재져 뺐습니다).
+
+| 쪽 (망가뜨린 것 / 깨끗한 것) | 숫자 맞음 | 틀린·없는 숫자 | 셀 맞음 |
+|---|---|---|---|
+| 강원연구원 개찰결과보고서 | 15/18 / 14/18 | 1 / 1 | 20/65 / 35/65 |
+| IBK서비스 2025 개찰결과표 | 161/376 / 0/376 (표 0개) | 135 / 0 | 14/416 / 0/416 |
+| IBK서비스 2026 개찰결과표 | 32/84 / 35/84 | 5 / 3 | 45/102 / 48/102 |
+| 물품 개찰결과 상세조회 | 숫자 칸 없음 | 0 / 1 | 0/12 / 0/12 |
+| 인구주택총조사 14쪽 | 57/259 / 50/259 | 36 / 93 | 48/388 / 27/388 |
+
+연한 회색 칸 선(IBK 2025 깨끗한 쪽)은 명령줄에서도 표 0개였습니다. 같은 밝기 150 기준을 쓰기 때문입니다. 기준을 200으로 올리면 이 쪽의 가로 선은 0개에서 92개로 잡히지만, 같은 표의 사진에서는 52개에서 1개로 줄어(배경 전체가 선 아래로 내려감) 기준만 바꾸는 방법도 넣지 않았습니다. 데모(WebKit)를 한 번 더 돌린 결과는 11개 엑셀 모두 첫 번째와 같았습니다.
+
 **값싼 전처리 3가지도 시험했고, 넣지 않았습니다.** (a) 흐린 배경으로 나누어 그림자를 지우고 대비를 늘리기, (b) 기울기 보정을 ±5°로 넓히기, (c) 둘 다. 같은 데모로 위 10쪽과 예제를 다시 돌렸습니다.
 
 - (a)는 IBK 2025 깨끗한 쪽을 0 → 94/376으로 올렸지만, 같은 표의 사진은 틀린 숫자가 17 → 80개로 늘었고 예제 `scanned-3p.pdf`는 54/54 → 21/54(2·3쪽 표 0개)로 떨어졌습니다.
@@ -115,6 +127,6 @@ US Census Bureau 「New Residential Construction, November 2026」 PDF 7쪽(퍼�
 
 # Accuracy log (English summary)
 
-Text PDFs: every table matched (44 + 246 + 902 = 1,192 of 1,192 on v0.1.7 numbers). Synthetic scans: 91.5% (200 dpi, noisy) and 96.6% (300 dpi) of 118 numbers correct, always flagged for review. Only synthetic scans were tested; tesseract failed on them, so non-macOS scan quality is much lower. Browser demo OCR beta on 5 synthetic photocopy / phone-photo pages from public PDFs (150 dpi, 1-4 deg tilt, perspective, shadow, JPEG): no page gave the right table shape, at most 42% of numbers were right (34/259 on a census page, 1/18 to 35/84 elsewhere), light-gray rules gave 0 tables even on the clean render, 1-10 s per page in WebKit and headless Chrome (identical results); three cheap preprocessing steps (shadow flattening, +-5 deg deskew, both) helped some pages but broke the demo sample (54/54 to 21/54 or 0/54), so none was added. Unruled tables, sub-columns without vertical lines, title boxes and amounts in header rows are known weak spots (see the Korean list above).
+Text PDFs: every table matched (44 + 246 + 902 = 1,192 of 1,192 on v0.1.7 numbers). Synthetic scans: 91.5% (200 dpi, noisy) and 96.6% (300 dpi) of 118 numbers correct, always flagged for review. Only synthetic scans were tested; tesseract failed on them, so non-macOS scan quality is much lower. Browser demo OCR beta on 5 synthetic photocopy / phone-photo pages from public PDFs (150 dpi, 1-4 deg tilt, perspective, shadow, JPEG): no page gave the right table shape, at most 42% of numbers were right (34/259 on a census page, 1/18 to 35/84 elsewhere), light-gray rules gave 0 tables even on the clean render, 1-10 s per page in WebKit and headless Chrome (identical results); three cheap preprocessing steps (shadow flattening, +-5 deg deskew, both) helped some pages but broke the demo sample (54/54 to 21/54 or 0/54), so none was added; the command-line tool (macOS Vision) got more numbers right (e.g. 15/18, 57/259) but also no page with the right table shape. Unruled tables, sub-columns without vertical lines, title boxes and amounts in header rows are known weak spots (see the Korean list above).
 
 2026-12-21, v0.1.10: 10 more unseen PDFs (9 Statistics Korea releases + 1 synthetic bank statement with a two-row merged header), run in both the CLI and the browser demo. All 327 tables passed the checksum, but two releases had 19 numbers left as text: the first row of a table box under a separately boxed header was treated as a header. v0.1.10 treats such a row as data unless it is a row of years; the other 8 PDFs and both public examples are cell-for-cell unchanged. The browser demo produced the same workbook as the CLI for all 10 (2-2.5x slower). The statement's debit/credit totals and closing balance matched the generator.
