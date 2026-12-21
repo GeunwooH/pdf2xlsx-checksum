@@ -1,0 +1,14 @@
+{
+  "committed": [
+    {"file": "examples/census-2024-tables.pdf", "source": "Statistics Korea, 2024 Population and Housing Census press release (2025-07-29), 2 pages", "license": "public-sector work republished with attribution (see README)"},
+    {"file": "examples/hard-cases.pdf", "source": "synthetic, examples/make_hard_cases.py", "license": "MIT (this repository)"},
+    {"file": "examples/unruled-statement.pdf", "source": "synthetic, examples/make_unruled_statement.py", "license": "MIT (this repository)"},
+    {"file": "tests/data/underlined-prose.pdf", "source": "synthetic, tests/data/make_underlined_prose.py", "license": "MIT (this repository)"},
+    {"file": "tests/regression/files/ruled-statement.pdf", "source": "synthetic, tests/regression/files/make_ruled_statement.py", "license": "MIT (this repository)"},
+    {"file": "tests/regression/files/census-newresconst-202611.pdf", "source": "https://www.census.gov/construction/nrc/pdf/newresconst_202611.pdf", "license": "US Census Bureau, public domain (17 U.S.C. 105)"}
+  ],
+  "download": [
+    {"file": "kostat-438874-employment-type.pdf", "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=438874&seq=3", "sha256": "39b5a05a4cb51af0c7427857c021a7e79dc20de81ac53afe4620823a8b328d28", "source": "Statistics Korea press release, Aug 2025 supplementary survey by employment type (43 pages)", "license": "KOGL terms in the file; not redistributed here"},
+    {"file": "kostat-448328-ssec2611-tables.pdf", "url": "https://mods.go.kr/boardDownload.es?bid=210&list_no=448328&seq=3", "sha256": "cde7d7f64b6db9d7a21cd90bc0b078ffbf012fc214d497727d05402c369a6b0c", "source": "Statistics Korea, Employment Trend November 2026, statistical tables (46 pages)", "license": "KOGL terms in the file; not redistributed here"}
+  ]
+}
