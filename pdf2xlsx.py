@@ -681,6 +681,9 @@ def main():
     ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     ap.add_argument("--unruled", action="store_true", help="on text pages with no ruled table, look for statement-style tables (one rule under the header, no cell lines)")
     ap.add_argument("--single-sheet", action="store_true", help="stack every table into one sheet instead of one sheet per table")
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     a = ap.parse_args()
     labels = LABELS[a.labels]
 

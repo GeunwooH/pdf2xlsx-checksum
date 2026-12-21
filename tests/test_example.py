@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -19,6 +20,19 @@ def test_census_example_matches_source(tmp_path):
         ("T01_p1", 206, 206, "OK"),
         ("T02_p2", 351, 351, "OK"),
     ]
+
+
+
+def test_output_path_outside_console_codepage_still_succeeds(tmp_path):
+    # Windows consoles and redirected output often use cp1252/cp949; a Korean output name must not crash after saving.
+    out = tmp_path / "인구 통계.xlsx"
+    run = subprocess.run(
+        [sys.executable, str(ROOT / "pdf2xlsx.py"), str(ROOT / "examples" / "census-2024-tables.pdf"), str(out)],
+        capture_output=True, env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+    )
+    assert run.returncode == 0, run.stderr.decode("cp1252", "replace")
+    assert b"check_ok=2/2" in run.stdout
+    assert out.exists()
 
 
 def test_hard_cases_keep_ids_wrapped_text_and_negatives(tmp_path):
