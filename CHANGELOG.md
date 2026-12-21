@@ -3,6 +3,9 @@
 이 프로젝트의 버전별 변경 사항입니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다. 모든 버전은 PyPI가 아니라 GitHub 태그로 배포됩니다: `pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@<태그>"`.
 
 ## [Unreleased]
+### Fixed
+- 스캔본 OCR: 칸 선이 연한 회색(밝기 150 이상)이라 표를 0개 찾던 쪽에서, 주변 배경보다 어두운 얇은 선을 칸 선으로 봅니다. 고정 기준으로 칸 선을 2줄 이상 찾은 쪽은 결과가 그대로입니다(#16). IBK 2025 개찰결과표 150dpi 이미지: 숫자 0/376 → 279/376(명령줄 Vision).
+
 ### Added
 - 회귀 검사 `tests/regression/check.py`: PDF 8개(공개·합성 6개는 저장소 안, 국가데이터처 PDF 2개는 URL·sha256)를 직전 릴리스 태그와 지금 코드로 변환해 셀 하나라도 다르면 실패합니다. PR마다 CI에서 돕니다(#8).
 - README에 "누구를 위한 도구인가요 / Who is this for" 절과 GitHub 태그 설치 안내(OCR 선택 패키지 포함)를 추가했습니다.
