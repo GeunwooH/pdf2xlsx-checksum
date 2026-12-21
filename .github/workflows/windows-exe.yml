@@ -23,11 +23,16 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt
-      - run: python tests/regression/outputs.py write linux-out
+      - run: python tests/regression/outputs.py write linux-out --downloads pdf-cache
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux-out
           path: linux-out/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pdf-cache
+          path: pdf-cache/
+          if-no-files-found: ignore
 
   windows-exe:
     needs: linux-output
@@ -42,9 +47,14 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements.txt pyinstaller
       - run: pyinstaller --noconfirm --onedir --console --name pdf2xlsx pdf2xlsx.py
-      - name: Windows exe output equals Linux CLI output
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: pdf-cache
+          path: pdf-cache
+      - name: Windows exe output equals Linux CLI output (same PDFs as the Linux job)
         run: |
-          python tests/regression/outputs.py write win-out --cmd dist/pdf2xlsx/pdf2xlsx.exe
+          python tests/regression/outputs.py write win-out --cmd dist/pdf2xlsx/pdf2xlsx.exe --downloads pdf-cache --no-download
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: linux-out
