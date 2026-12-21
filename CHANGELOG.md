@@ -1,0 +1,57 @@
+# Changelog
+
+이 프로젝트의 버전별 변경 사항입니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다. 모든 버전은 PyPI가 아니라 GitHub 태그로 배포됩니다: `pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@<태그>"`.
+
+## [Unreleased]
+### Added
+- README에 "누구를 위한 도구인가요 / Who is this for" 절과 GitHub 태그 설치 안내(OCR 선택 패키지 포함)를 추가했습니다.
+- `CITATION.cff`와 이 `CHANGELOG.md`를 추가했습니다.
+
+## [0.1.8] - 2026-12-21
+### Fixed
+- 쉼표 앞에 공백이 들어간 숫자(`1 ,850,582`)도 숫자 칸으로 변환합니다. 공공기관 개찰결과표에서 발견했고 테스트를 추가했습니다.
+
+## [0.1.7] - 2026-12-21
+### Added
+- `--version`과 옵션별 도움말을 추가했습니다.
+
+## [0.1.6] - 2026-12-21
+### Added
+- 손으로 쓰는 빈 검산 템플릿(한국어·영어 xlsx)과 생성 스크립트를 저장소에 넣었습니다.
+
+## [0.1.5] - 2026-12-21
+### Added
+- 검산 시트에 `참고` 열을 추가했습니다. 숫자가 없는 작은 표는 `제목 상자일 수 있음`으로 표시합니다.
+
+## [0.1.4] - 2026-12-21
+### Added
+- `--single-sheet`: 모든 표를 한 시트에 이어 붙입니다.
+
+## [0.1.3] - 2026-12-21
+### Fixed
+- 글자 사이가 벌어진 행 제목도 각자의 행에 넣습니다.
+### Added
+- 변환 오류 신고용 이슈 양식을 추가했습니다.
+
+## [0.1.2] - 2026-12-21
+### Fixed
+- 한 칸에 쌓인 행 제목을 각자의 숫자 행에 나눠 넣습니다. 세로로 한 글자씩 쓴 묶음 제목이 있어도 나눕니다.
+
+## [0.1.1] - 2026-12-21
+### Fixed
+- 바깥 세로 테두리가 없는 표에서 행 제목 열이 빠지던 문제를 고쳤습니다.
+
+## [0.1.0] - 2026-12-21
+### Added
+- 첫 공개: PDF 표를 엑셀로 옮기고 표마다 숫자 개수·합계를 원문과 비교하는 `검산` 시트를 만듭니다. pip 설치와 `pdf2xlsx` 명령, 예제 검산 테스트, 리눅스 CI.
+
+[Unreleased]: https://github.com/GeunwooH/pdf2xlsx-checksum/compare/v0.1.8...HEAD
+[0.1.8]: https://github.com/GeunwooH/pdf2xlsx-checksum/compare/v0.1.7...v0.1.8
+[0.1.7]: https://github.com/GeunwooH/pdf2xlsx-checksum/compare/v0.1.6...v0.1.7
+[0.1.6]: https://github.com/GeunwooH/pdf2xlsx-checksum/compare/v0.1.5...v0.1.6
+[0.1.5]: https://github.com/GeunwooH/pdf2xlsx-checksum/compare/v0.1.4...v0.1.5
+[0.1.4]: https://github.com/GeunwooH/pdf2xlsx-checksum/compare/v0.1.3...v0.1.4
+[0.1.3]: https://github.com/GeunwooH/pdf2xlsx-checksum/compare/v0.1.2...v0.1.3
+[0.1.2]: https://github.com/GeunwooH/pdf2xlsx-checksum/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/GeunwooH/pdf2xlsx-checksum/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/GeunwooH/pdf2xlsx-checksum/releases/tag/v0.1.0

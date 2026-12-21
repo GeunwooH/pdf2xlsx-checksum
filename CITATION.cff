@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "pdf2xlsx-checksum"
+abstract: "Moves tables from PDF files into clean Excel workbooks and adds a checksum sheet that compares the count and sum of numbers in each table with the PDF text. Scanned PDFs are read with OCR and always flagged for human review."
+authors:
+  - alias: GeunwooH
+    website: "https://github.com/GeunwooH"
+version: "0.1.8"
+date-released: "2026-12-21"
+license: MIT
+repository-code: "https://github.com/GeunwooH/pdf2xlsx-checksum"
+url: "https://github.com/GeunwooH/pdf2xlsx-checksum"
+keywords:
+  - pdf
+  - excel
+  - xlsx
+  - table-extraction
+  - ocr
+  - korean
+  - data-cleaning

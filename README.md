@@ -8,6 +8,14 @@ PDF 안의 표를 깔끔한 엑셀(.xlsx)로 옮기고, **옮긴 숫자가 원�
 
 **관련 도구:** 여러 엑셀·CSV 파일을 한 파일로 합치고 원본별 행 수·합계 검산 시트를 붙이는 [xlmerge-checksum](https://github.com/GeunwooH/xlmerge-checksum) ([브라우저에서 해 보기](https://geunwooh.github.io/data-portfolio/merge/))
 
+## 누구를 위한 도구인가요
+
+- 공공기관·회사가 PDF로만 내놓은 통계표, 개찰결과표, 견적서, 재무제표를 엑셀로 다시 쳐야 하는 사무·회계·연구 담당자
+- 복사·붙여넣기로 옮긴 숫자가 맞는지 한 칸씩 대조하느라 시간이 드는 사람: `검산` 시트가 표마다 숫자 개수와 합계를 원문과 비교해 줍니다.
+- 한국어 PDF(`△1,234`, `1,234원`, 괄호 음수)를 다루는 사람
+
+이럴 때는 맞지 않습니다: 괘선이 전혀 없는 표, 품질이 나쁜 스캔본을 사람 확인 없이 자동으로 믿고 써야 하는 경우(아래 [정확도와 한계](#정확도와-한계)를 보세요).
+
 ## 무엇을 하나요
 
 - 표 하나를 시트 하나로 옮깁니다(`T01_p3`처럼 표 번호와 페이지를 시트 이름에 씁니다).
@@ -27,11 +35,14 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-clone 없이 명령만 설치할 수도 있습니다. 설치하면 `pdf2xlsx` 명령이 생깁니다.
+clone 없이 명령만 설치할 수도 있습니다. 아직 PyPI에는 올리지 않았고, GitHub 태그에서 바로 설치합니다. `@v0.1.8`처럼 태그를 붙이면 같은 버전이 설치되고, 버전별 변경 사항은 [CHANGELOG.md](CHANGELOG.md)에 있습니다. 설치하면 `pdf2xlsx` 명령이 생깁니다.
 
 ```bash
 pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.8"
+pdf2xlsx --version   # pdf2xlsx 0.1.8
 pdf2xlsx 입력.pdf 결과.xlsx
+# 스캔본 OCR까지 한 번에 (macOS)
+pip install "pdf2xlsx-checksum[ocr-mac] @ git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.8"
 ```
 
 스캔 PDF까지 다루려면 OCR 패키지를 하나 더 설치합니다. 텍스트 PDF만 쓴다면 필요 없습니다.
@@ -145,6 +156,14 @@ MIT. [LICENSE](LICENSE)를 보세요.
 
 **Related tool:** [xlmerge-checksum](https://github.com/GeunwooH/xlmerge-checksum) merges many Excel/CSV files into one workbook with a checksum sheet ([try it in your browser](https://geunwooh.github.io/data-portfolio/merge/)).
 
+## Who is this for
+
+- Office, accounting and research staff who get statistics tables, bid results, quotes or financial statements only as PDF and have to retype them into Excel.
+- Anyone who copy-pastes numbers from a PDF and then checks them cell by cell: the `검산` (checksum) sheet compares the count and sum of numbers in every table with the PDF.
+- People working with Korean PDFs (`△1,234`, `1,234원`, negatives in parentheses).
+
+Not a fit: tables with no ruling lines at all, or poor scans whose numbers must be trusted without a person checking them (see [Accuracy and limits](#accuracy-and-limits)).
+
 ## What it does
 
 - One sheet per table (`T01_p3` = table 1, page 3). Header rows and merged cells are kept as Excel merges.
@@ -160,11 +179,18 @@ git clone https://github.com/GeunwooH/pdf2xlsx-checksum.git
 cd pdf2xlsx-checksum
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-# or install just the command (gives you `pdf2xlsx`):
-#   pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.8"
 # optional, only for scanned PDFs:
 .venv/bin/pip install ocrmac        # macOS (recommended)
 .venv/bin/pip install pytesseract   # elsewhere; needs tesseract + kor data installed
+```
+
+Or install just the command. It is not on PyPI yet; pip installs it straight from a GitHub tag, so `@v0.1.8` pins the version (changes per version: [CHANGELOG.md](CHANGELOG.md)).
+
+```bash
+pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.8"
+pdf2xlsx --version   # pdf2xlsx 0.1.8
+# with scan OCR on macOS:
+pip install "pdf2xlsx-checksum[ocr-mac] @ git+https://github.com/GeunwooH/pdf2xlsx-checksum@v0.1.8"
 ```
 
 ## Usage
