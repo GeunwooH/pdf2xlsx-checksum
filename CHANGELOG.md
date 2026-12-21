@@ -3,6 +3,8 @@
 이 프로젝트의 버전별 변경 사항입니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따릅니다. 모든 버전은 PyPI가 아니라 GitHub 태그로 배포됩니다: `pip install "git+https://github.com/GeunwooH/pdf2xlsx-checksum@<태그>"`.
 
 ## [Unreleased]
+### Fixed
+- Windows `drop-pdf-here.bat`: 변환하지 못한 PDF가 있으면 마지막 줄이 "끝났습니다 … OK인지 확인하세요" 대신 "PDF N개를 변환하지 못했습니다"로 끝납니다. 여러 개를 한꺼번에 놓았을 때 실패를 놓치지 않게 하려는 것입니다. CI가 깨진 PDF와 정상 PDF를 함께 넣어 이 문구와 정상 PDF의 결과 파일을 확인합니다.
 
 ## [0.1.18] - 2026-12-22
 ### Fixed

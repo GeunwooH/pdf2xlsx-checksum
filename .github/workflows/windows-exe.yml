@@ -102,6 +102,16 @@ jobs:
           Shot shots/3-after.png
           if (-not (Test-Path "$demo\인구 통계.xlsx")) { throw "the .bat did not write 인구 통계.xlsx" }
           python -c "import openpyxl,sys; wb=openpyxl.load_workbook(sys.argv[1]); print(wb.sheetnames); assert wb.sheetnames[0] == '검산'" "$demo\인구 통계.xlsx"
+      - name: The .bat counts PDFs it could not convert
+        shell: pwsh
+        run: |
+          $demo = "C:\pdf2xlsx-demo"
+          Set-Content "$demo\broken.pdf" "not a pdf"
+          cmd /c "echo.| `"$demo\drop-pdf-here.bat`" `"$demo\broken.pdf`" `"$demo\인구 통계.pdf`" > `"$demo\bat.txt`" 2>&1"
+          $out = Get-Content "$demo\bat.txt" -Encoding UTF8 -Raw
+          $out
+          if ($out -notmatch "PDF 1개를 변환하지 못했습니다") { throw "the .bat did not report 1 failed PDF" }
+          if (-not (Test-Path "$demo\인구 통계-1.xlsx")) { throw "the .bat stopped after the broken PDF" }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-zip
