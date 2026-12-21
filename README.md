@@ -4,7 +4,7 @@ PDF 안의 표를 깔끔한 엑셀(.xlsx)로 옮기고, **옮긴 숫자가 원�
 
 [English below](#english)
 
-**설치 없이 해 보기:** [브라우저 데모](https://geunwooh.github.io/data-portfolio/demo/)에 PDF를 끌어다 놓으면 같은 코드가 브라우저 안(Pyodide)에서 돌아 검산 시트가 붙은 .xlsx를 내려받을 수 있습니다. 파일은 어떤 서버에도 올라가지 않습니다. PDF가 없어도 "공개 예제로 바로 변환" 버튼 한 번으로 이 저장소의 예제 결과와 검산을 볼 수 있습니다. 칸 선 없는 거래내역은 '칸 선 없는 표도 찾기'(`--unruled`)를 켜면 됩니다. 스캔본 OCR은 데모에 없으므로 아래 명령줄 도구를 쓰세요.
+**설치 없이 해 보기:** [브라우저 데모](https://geunwooh.github.io/data-portfolio/demo/)에 PDF를 끌어다 놓으면 같은 코드가 브라우저 안(Pyodide)에서 돌아 검산 시트가 붙은 .xlsx를 내려받을 수 있습니다. 파일은 어떤 서버에도 올라가지 않습니다. PDF가 없어도 "공개 예제로 바로 변환" 버튼 한 번으로 이 저장소의 예제 결과와 검산을 볼 수 있습니다. 칸 선 없는 거래내역은 '칸 선 없는 표도 찾기'(`--unruled`)를 켜면 됩니다. 스캔본은 '스캔본 OCR (베타, 약 22MB 내려받기)'를 켜면 칸 선이 그어진 표를 브라우저 안의 Tesseract.js로 읽습니다(합성 스캔 3쪽에서 숫자 54/54, 쪽당 약 0.4~0.6초). OCR 표는 검산 시트에서 항상 `확인 필요`로 표시되고, 흐린 사진이나 칸 선 없는 스캔은 아래 명령줄 도구가 더 낫습니다.
 
 **관련 도구:** 여러 엑셀·CSV 파일을 한 파일로 합치고 원본별 행 수·합계 검산 시트를 붙이는 [xlmerge-checksum](https://github.com/GeunwooH/xlmerge-checksum) ([브라우저에서 해 보기](https://geunwooh.github.io/data-portfolio/merge/))
 
@@ -166,7 +166,7 @@ MIT. [LICENSE](LICENSE)를 보세요.
 
 `pdf2xlsx.py` moves tables from a PDF into a clean `.xlsx` and adds a **`검산` (checksum) sheet** that compares the numbers in Excel with the numbers in the PDF.
 
-**Try it without installing:** drop a PDF into the [browser demo](https://geunwooh.github.io/data-portfolio/demo/); the same code runs inside your browser (Pyodide) and nothing is uploaded. No PDF at hand? One click on the sample button converts this repo's public example and shows the checksum result. For statements without cell lines, tick "칸 선 없는 표도 찾기" (same as `--unruled`). OCR for scanned PDFs is only in the command-line tool.
+**Try it without installing:** drop a PDF into the [browser demo](https://geunwooh.github.io/data-portfolio/demo/); the same code runs inside your browser (Pyodide) and nothing is uploaded. No PDF at hand? One click on the sample button converts this repo's public example and shows the checksum result. For statements without cell lines, tick "칸 선 없는 표도 찾기" (same as `--unruled`). For scanned pages, tick "스캔본 OCR (베타, 약 22MB 내려받기)" (OCR beta, about 22 MB download): ruled tables are read with Tesseract.js inside the browser (54/54 numbers on a 3-page synthetic scan, about 0.4-0.6 s per page) and always marked `확인 필요` (needs review); for blurry photos or scans without cell lines the command-line tool is better.
 
 **Related tool:** [xlmerge-checksum](https://github.com/GeunwooH/xlmerge-checksum) merges many Excel/CSV files into one workbook with a checksum sheet ([try it in your browser](https://geunwooh.github.io/data-portfolio/merge/)).
 
