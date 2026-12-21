@@ -70,6 +70,11 @@ def main():
         old.write_bytes(subprocess.run(["git", "show", f"{ref}:pdf2xlsx.py"], cwd=ROOT,
                                        capture_output=True, check=True).stdout)
         pdfs = [ROOT / i["file"] for i in spec["committed"]]
+        for p in pdfs:
+            if not p.exists():
+                print(f"FAIL {p.name}: missing file")
+                failed = True
+        pdfs = [p for p in pdfs if p.exists()]
         for item in spec["download"]:
             p = fetch(item, a.downloads)
             failed |= p is False
