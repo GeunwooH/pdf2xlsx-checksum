@@ -516,7 +516,7 @@ def faint_rule_rows(nd, fixed_rows):
     return out
 
 
-def ocr_tables(pil, lang):
+def ocr_tables(pil, lang, words=None):
     pil, angle = deskew(pil)
     g = np.asarray(pil.convert("L"))
     dark = g < 150
@@ -537,7 +537,7 @@ def ocr_tables(pil, lang):
         else:
             cur.append(y)
     groups.append(cur)
-    allw = [w for w in ocr_words(pil, lang) if w["bottom"] - w["top"] < H * 0.05]
+    allw = [w for w in (ocr_words(pil, lang) if words is None else words) if w["bottom"] - w["top"] < H * 0.05]
     tables = []
     for ys in groups:
         if len(ys) < 2 or ys[-1] - ys[0] < 40:
