@@ -8,6 +8,20 @@ PDF 안의 표를 깔끔한 엑셀(.xlsx)로 옮기고, **옮긴 숫자가 원�
 
 **관련 도구:** 여러 엑셀·CSV 파일을 한 파일로 합치고 원본별 행 수·합계 검산 시트를 붙이는 [xlmerge-checksum](https://github.com/GeunwooH/xlmerge-checksum) ([브라우저에서 해 보기](https://geunwooh.github.io/data-portfolio/merge/)), 공개 웹 페이지의 표를 robots.txt를 지켜 엑셀로 모으는 [webxl-checksum](https://github.com/GeunwooH/webxl-checksum)
 
+## 1분 안에 해 보기
+
+공개 통계 PDF 2쪽(`examples/census-2024-tables.pdf`)을 엑셀로 옮깁니다. 빈 폴더에서 아래 네 줄을 그대로 붙여 넣으세요(macOS·Linux, Python 3.10 이상). 맥(M4, Python 3.15, pip 캐시 없음)에서 가상환경 만들기부터 결과 파일까지 7.6초 걸렸습니다(2026-12-23 측정). Windows는 아래 [설치](#설치)의 zip을 쓰세요.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -q https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1.19/pdf2xlsx_checksum-0.1.19-py3-none-any.whl
+curl -sLO https://raw.githubusercontent.com/GeunwooH/pdf2xlsx-checksum/v0.1.19/examples/census-2024-tables.pdf
+.venv/bin/pdf2xlsx census-2024-tables.pdf census.xlsx
+# tables=2 check_ok=2/2 -> census.xlsx
+```
+
+![빈 폴더에서 위 명령을 실행한 결과 엑셀의 앞부분](docs/quickstart.png)
+
 ## 누구를 위한 도구인가요
 
 - 공공기관·회사가 PDF로만 내놓은 통계표, 개찰결과표, 견적서, 재무제표를 엑셀로 다시 쳐야 하는 사무·회계·연구 담당자
@@ -165,6 +179,8 @@ MIT. [LICENSE](LICENSE)를 보세요.
 
 <a id="english"></a>
 # English
+
+**Try it in a minute** (PDF → xlsx): run the four lines under [1분 안에 해 보기](#1분-안에-해-보기) in an empty folder; measured 7.6 s on a Mac from an empty folder with no pip cache.
 
 `pdf2xlsx.py` moves tables from a PDF into a clean `.xlsx` and adds a **`검산` (checksum) sheet** that compares the numbers in Excel with the numbers in the PDF.
 
