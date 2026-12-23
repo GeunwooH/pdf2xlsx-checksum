@@ -63,6 +63,33 @@ def test_parse_number_formats():
     assert parse_number("12.5%") == (0.125, True)
     assert parse_number("001") is None
     assert parse_number("abc") is None
+    assert parse_number("(2.9)", paren_negative=False) == (2.9, False)
+    assert parse_number("-2.9", paren_negative=False) == (-2.9, False)
+
+
+def test_bracketed_secondary_value_stays_positive(tmp_path):
+    # Statistics Korea prints the seasonally adjusted rate in brackets after the rate ("2.8 (2.9)"); the page note
+    # says so. Before the fix the split column read -2.9 and the checksum still said OK.
+    out = tmp_path / "rate.xlsx"
+    run = subprocess.run(
+        [sys.executable, str(ROOT / "pdf2xlsx.py"), str(ROOT / "tests" / "data" / "bracketed-secondary.pdf"), str(out)],
+        capture_output=True, text=True, check=True,
+    )
+    assert "check_ok=1/1" in run.stdout
+    rows = list(openpyxl.load_workbook(out)["T01_p1"].iter_rows(min_row=4, values_only=True))
+    assert [r[3:] for r in rows] == [(3.4, 2.8), (2.8, 2.7), (2.5, 2.7), (2.6, 2.9)]
+
+
+def test_bracket_secondary_needs_note_and_value_pair():
+    sys.path.insert(0, str(ROOT))
+    from pdf2xlsx import bracket_secondary_values
+
+    note = "주: 2) 실업자/경제활동인구×100, ( )내는 계절조정 실업률"
+    paired = [["2025.1/4", "3.4 (2.8)"], ["2/4", "2.8 (2.7)"]]
+    assert bracket_secondary_values(note, paired)
+    # Without the note, or with only a lone accounting negative, brackets keep meaning negative.
+    assert not bracket_secondary_values("(단위: 천원)", paired)
+    assert not bracket_secondary_values(note, [["Nut", "30", "(12,000)"]])
 
 
 def test_table_box_starting_with_a_data_row_keeps_numbers():
