@@ -37,3 +37,14 @@ def test_ocr_grid_dark_rules(monkeypatch):
 
 def test_ocr_grid_light_gray_rules(monkeypatch):
     assert grid(190, monkeypatch) == [[["00", "01", "02"], ["10", "11", "12"], ["20", "21", "22"]]]
+
+
+def test_ocr_tables_uses_given_words_without_native_ocr(monkeypatch):
+    img, words = ruled_page(40)
+
+    def fail(pil, lang):
+        raise AssertionError("ocr_words must not be called when words= is given")
+
+    monkeypatch.setattr(pdf2xlsx, "ocr_words", fail)
+    tables = pdf2xlsx.ocr_tables(img, "eng", words=words)
+    assert [t["grid"] for t in tables] == [[["00", "01", "02"], ["10", "11", "12"], ["20", "21", "22"]]]
