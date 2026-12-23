@@ -112,6 +112,8 @@ def bracket_secondary_values(page_text, grid):
             if len(toks) == 2 and parse_number(toks[0]) and re.fullmatch(r"\([\d.,]+\)", toks[1]):
                 return True
     return False
+
+
 def grid_from_cells(cells):
     xs = sorted({round(c[0], 1) for c in cells} | {round(c[2], 1) for c in cells})
     ys = sorted({round(c[1], 1) for c in cells} | {round(c[3], 1) for c in cells})
