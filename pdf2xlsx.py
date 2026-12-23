@@ -62,7 +62,8 @@ def clean(s):
 
 
 def join_touching_numbers(words, max_gap=0.5):
-    """Join number pieces that pdfplumber split at a space although the glyphs touch ("4" + "12.6" -> "412.6")."""
+    """Join number pieces that pdfplumber split at a space although the glyphs touch ("4" + "12.6" -> "412.6",
+    and Statistics Korea's "3" + ".7" -> "3.7")."""
     out = []
     for w in words:
         prev = out[-1] if out else None
@@ -71,7 +72,7 @@ def join_touching_numbers(words, max_gap=0.5):
             and abs(w["top"] - prev["top"]) < 1
             and w["x0"] - prev["x1"] <= max_gap
             and re.fullmatch(r"\d+", prev["text"])
-            and parse_number(w["text"])
+            and (parse_number(w["text"]) or re.fullmatch(r"\.\d+", w["text"]))
             and parse_number(prev["text"] + w["text"])
         ):
             out[-1] = {**prev, "text": prev["text"] + w["text"], "x1": w["x1"]}

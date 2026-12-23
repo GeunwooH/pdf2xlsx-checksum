@@ -121,6 +121,9 @@ def test_number_split_by_touching_space_is_joined():
     assert [x["text"] for x in join_touching_numbers([w("4", 265.8, 269.7), w("12.6", 273.0, 288.3)])] == ["4", "12.6"]
     assert [x["text"] for x in join_touching_numbers([w("4", 265.8, 269.7), w("12.6", 269.6, 284.9, top=420.0)])] == ["4", "12.6"]
     assert [x["text"] for x in join_touching_numbers([w("Total", 240.0, 260.0), w("12.6", 260.1, 275.4)])] == ["Total", "12.6"]
+    # Statistics Korea tables draw "3.7" as "3" and ".7" at the same x (gap 0); the cell stayed the text "3 .7".
+    assert [x["text"] for x in join_touching_numbers([w("3", 484.0, 488.9), w(".7", 488.9, 495.0)])] == ["3.7"]
+    assert [x["text"] for x in join_touching_numbers([w("3", 484.0, 488.9), w(".7", 492.0, 498.0)])] == ["3", ".7"]
 
 
 def test_row_label_column_without_outer_border_is_kept(tmp_path):
