@@ -27,7 +27,8 @@ __version__ = "0.1.19"
 NUM_RE = re.compile(r"^(?P<neg>[-−△▲(]?)\s*(?P<cur>[₩$]?)\s*(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?P<close>\)?)\s*(?P<unit>%|원|천원|백만원)?$")
 
 
-def parse_number(s):
+def parse_number(s, paren_negative=True):
+    """paren_negative=False reads "(2.9)" as 2.9: a bracketed secondary value (see bracket_secondary_values)."""
     if s is None:
         return None
     t = re.sub(r"(?<=\d)\s*,\s*(?=\d)", ",", s.strip().replace("\u00a0", " "))
@@ -42,7 +43,7 @@ def parse_number(s):
     if m.group("neg") == "(" and not m.group("close"):
         return None
     v = float(num.replace(",", ""))
-    if m.group("neg") in ("-", "−", "△", "(") :
+    if m.group("neg") in ("-", "−", "△") or (m.group("neg") == "(" and paren_negative):
         v = -v
     if v.is_integer() and "." not in num:
         v = int(v)
@@ -62,7 +63,8 @@ def clean(s):
 
 
 def join_touching_numbers(words, max_gap=0.5):
-    """Join number pieces that pdfplumber split at a space although the glyphs touch ("4" + "12.6" -> "412.6")."""
+    """Join number pieces that pdfplumber split at a space although the glyphs touch ("4" + "12.6" -> "412.6",
+    and Statistics Korea's "3" + ".7" -> "3.7")."""
     out = []
     for w in words:
         prev = out[-1] if out else None
@@ -71,7 +73,7 @@ def join_touching_numbers(words, max_gap=0.5):
             and abs(w["top"] - prev["top"]) < 1
             and w["x0"] - prev["x1"] <= max_gap
             and re.fullmatch(r"\d+", prev["text"])
-            and parse_number(w["text"])
+            and (parse_number(w["text"]) or re.fullmatch(r"\.\d+", w["text"]))
             and parse_number(prev["text"] + w["text"])
         ):
             out[-1] = {**prev, "text": prev["text"] + w["text"], "x1": w["x1"]}
@@ -80,7 +82,7 @@ def join_touching_numbers(words, max_gap=0.5):
     return out
 
 
-def numeric_tokens(words):
+def numeric_tokens(words, paren_negative=True):
     joined = []
     for w in words:
         if joined and re.match(r"^,\d{3}", w) and re.search(r"\d$", joined[-1]):
@@ -89,10 +91,29 @@ def numeric_tokens(words):
             joined.append(w)
     out = []
     for w in joined:
-        p = parse_number(w)
+        p = parse_number(w, paren_negative)
         if p and not p[1]:
             out.append(p[0])
     return out
+
+
+PAREN_NOTE_RE = re.compile(r"\(\s*\)\s*(?:내|안)|in (?:parentheses|brackets)", re.I)
+
+
+def bracket_secondary_values(page_text, grid):
+    """Statistics tables print a secondary value in brackets after the main one ("2.8 (2.9)", with the note
+    "( )내는 계절조정 실업률"). Those are not accounting negatives. Both pieces of evidence are required: the page
+    note and a cell holding a number followed by a bracketed number. A lone "(1,234)" stays negative."""
+    if not PAREN_NOTE_RE.search(page_text or ""):
+        return False
+    for row in grid:
+        for v in row:
+            toks = (v or "").split()
+            if len(toks) == 2 and parse_number(toks[0]) and re.fullmatch(r"\([\d.,]+\)", toks[1]):
+                return True
+    return False
+
+
 def grid_from_cells(cells):
     xs = sorted({round(c[0], 1) for c in cells} | {round(c[2], 1) for c in cells})
     ys = sorted({round(c[1], 1) for c in cells} | {round(c[3], 1) for c in cells})
@@ -143,6 +164,7 @@ def open_side_bbox(page, bbox, min_gap=12):
 
 def text_tables(page):
     res = []
+    page_text = page.extract_text()
     for tb in page.find_tables({"vertical_strategy": "lines", "horizontal_strategy": "lines"}):
         cells = [c for c in tb.cells if c]
         if len(cells) < 2:
@@ -154,15 +176,18 @@ def text_tables(page):
         if bbox != tb.bbox:
             xs = sorted(set(xs) | {bbox[0], bbox[2]})
         words = join_touching_numbers(page.crop(bbox, strict=False).extract_words())
+        secondary = False
         if len(xs) == 2:
             grid, merges = columns_from_words(page, tb.bbox, ys)
         else:
             grid, merges = place_words(words, xs, ys, cells)
-            grid, merges = split_multi_value_columns(grid, merges)
+            secondary = bracket_secondary_values(page_text, grid)
+            grid, merges = split_multi_value_columns(grid, merges, not secondary)
         grid, merges = prune(grid, merges)
         if len(grid) < 2:
             continue
-        res.append({"grid": grid, "merges": merges, "bbox": bbox, "src_words": [w["text"] for w in words], "mode": "text"})
+        res.append({"grid": grid, "merges": merges, "bbox": bbox, "src_words": [w["text"] for w in words], "mode": "text",
+                    "paren_negative": not secondary})
     return res
 
 
@@ -277,7 +302,7 @@ def unruled_tables(page, min_width=0.4, min_gap=8, line_tol=3.0):
     return res
 
 
-def split_multi_value_columns(grid, merges):
+def split_multi_value_columns(grid, merges, paren_negative=True):
     nc = len(grid[0]) if grid else 0
     widths = []
     for c in range(nc):
@@ -285,7 +310,7 @@ def split_multi_value_columns(grid, merges):
         data_rows = 0
         for row in grid:
             toks = (row[c] or "").split()
-            if toks and all(parse_number(t) or t in "-–" for t in toks):
+            if toks and all(parse_number(t, paren_negative) or t in "-–" for t in toks):
                 data_rows += 1
                 counts[len(toks)] += 1
         k, n = counts.most_common(1)[0] if counts else (1, 0)
@@ -600,7 +625,7 @@ def write_table(ws, t, top=1):
     for r, row in enumerate(t["grid"], start=top):
         for c, val in enumerate(row, start=1):
             cell = ws.cell(row=r, column=c)
-            p = parse_number(val) if r != head else None
+            p = parse_number(val, t.get("paren_negative", True)) if r != head else None
             if p:
                 cell.value = p[0]
                 cell.number_format = "0.0%" if p[1] else ("#,##0" if isinstance(p[0], int) else "#,##0.##")
@@ -748,8 +773,9 @@ def main():
             ws.cell(row=next_row, column=1, value=title).font = Font(bold=True, color="217346")
             nums, colsum = write_table(ws, t, top=next_row + 1)
             next_row += len(t["grid"]) + 3
-        src_vals = numeric_tokens(t["src_words"])
-        grid_vals = numeric_tokens(" ".join(v or "" for row in t["grid"] for v in row).split())
+        neg = t.get("paren_negative", True)
+        src_vals = numeric_tokens(t["src_words"], neg)
+        grid_vals = numeric_tokens(" ".join(v or "" for row in t["grid"] for v in row).split(), neg)
         ok = Counter(grid_vals) == Counter(src_vals)
         allok += ok
         note = labels["title_box"] if looks_like_title_box(t["grid"], nums) else ""
