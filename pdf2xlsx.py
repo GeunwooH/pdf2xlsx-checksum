@@ -516,7 +516,8 @@ def faint_rule_rows(nd, fixed_rows):
     return out
 
 
-def ocr_tables(pil, lang):
+def ocr_tables(pil, lang, page_words=None):
+    """page_words, when given, receives every OCR word on the page (for the page coverage rows of the checksum)."""
     pil, angle = deskew(pil)
     g = np.asarray(pil.convert("L"))
     dark = g < 150
@@ -538,6 +539,8 @@ def ocr_tables(pil, lang):
             cur.append(y)
     groups.append(cur)
     allw = [w for w in ocr_words(pil, lang) if w["bottom"] - w["top"] < H * 0.05]
+    if page_words is not None:
+        page_words.extend(fix_ocr_number(w["text"]) for w in allw)
     tables = []
     for ys in groups:
         if len(ys) < 2 or ys[-1] - ys[0] < 40:
@@ -626,6 +629,45 @@ def write_table(ws, t, top=1):
     return nums, colsum
 
 
+def table_like_lines(words, boxes):
+    """Text lines outside every table box that look like table rows: 2+ numbers making up at least a third of the
+    line's words (a statement row: date, memo, amount, balance, branch).
+
+    Measured on the regression set and the 122c3 rehearsal PDFs: at most 1 such line on any page of the good files
+    (11 PDFs, 186 pages, prose with figures included), 3 or more on every page where a table was missed."""
+    def inside(w):
+        cx, cy = (w["x0"] + w["x1"]) / 2, (w["top"] + w["bottom"]) / 2
+        return any(b[0] - 2 <= cx <= b[2] + 2 and b[1] - 2 <= cy <= b[3] + 2 for b in boxes)
+    n = 0
+    for line in text_lines([w for w in words if not inside(w)]):
+        toks = [w["text"] for w in line if w["text"] not in ("-", "–", "—", "…")]
+        k = len(numeric_tokens(toks))
+        n += k >= 2 and 3 * k >= len(toks)
+    return n
+
+
+MISSED_TABLE_LINES = 3
+
+
+def page_coverage(page_no, words, tables, text_layer):
+    """Numbers on the whole page vs numbers that reached its tables. words: pdfplumber words, or OCR strings
+    (text_layer None: the source is the OCR result itself, so the page can never confirm itself)."""
+    texts = [w if isinstance(w, str) else w["text"] for w in words]
+    page_nums = Counter(numeric_tokens(texts))
+    moved = Counter()
+    for t in tables:
+        moved += Counter(numeric_tokens(" ".join(v or "" for row in t["grid"] for v in row).split()))
+    total = sum(page_nums.values())
+    left = sum((page_nums - moved).values())
+    if text_layer is None:
+        status, lines = ("ocr" if tables or total else "none"), None
+    else:
+        lines = table_like_lines(words, [t["bbox"] for t in tables])
+        status = "missed" if lines >= MISSED_TABLE_LINES else ("ok" if tables else "none")
+    return {"page": page_no, "mode": "ocr" if text_layer is None else "text", "total": total,
+            "moved": total - left, "left": left, "lines": lines, "status": status}
+
+
 def looks_like_title_box(grid, nums):
     """A tiny table with no numeric cells is usually a boxed title (e.g. a statement header), not data."""
     return not nums and len(grid) <= 4 and len(grid[0]) <= 3
@@ -650,6 +692,17 @@ LABELS = {
             "일치", "열별 합계", "참고",
         ),
         "needs_review": "확인 필요",
+        "ocr_review": "OCR: 확인 필요",
+        "page_headers": (
+            "쪽", "방식", "쪽 전체 숫자 수", "표로 옮긴 숫자 수", "표에 없는 숫자 수",
+            "표에 없는 비율", "표 밖 표 모양 줄", "쪽 상태",
+        ),
+        "page_status": {
+            "ok": "OK",
+            "none": "표 없음",
+            "missed": "확인 필요: 표를 놓치거나 잘랐을 수 있음",
+            "ocr": "확인 필요: OCR 쪽은 원문과 대조할 수 없음",
+        },
         "title_box": "제목 상자일 수 있음",
         "tables": "표",
         "stacked_title": "{name} ({page}쪽)",
@@ -662,6 +715,17 @@ LABELS = {
             "Source sum", "Match", "Column totals", "Note",
         ),
         "needs_review": "Needs review",
+        "ocr_review": "OCR: needs review",
+        "page_headers": (
+            "Page", "Method", "Numbers on page", "Numbers in tables", "Numbers not in tables",
+            "Share not in tables", "Table-like lines outside tables", "Page status",
+        ),
+        "page_status": {
+            "ok": "OK",
+            "none": "No table",
+            "missed": "Needs review: a table may be missed or cut",
+            "ocr": "Needs review: OCR page cannot be checked against the source",
+        },
         "title_box": "Possible title box",
         "tables": "Tables",
         "stacked_title": "{name} (page {page})",
@@ -687,7 +751,7 @@ def main():
     a = ap.parse_args()
     labels = LABELS[a.labels]
 
-    found = []
+    found, pages = [], []
     try:
         with pdfplumber.open(a.pdf) as pdf:
             doc = pdfium.PdfDocument(a.pdf)
@@ -702,7 +766,9 @@ def main():
                     )
                 if a.ocr == "force" or (a.ocr == "auto" and not has_text):
                     pil = doc[pi].render(scale=a.dpi / 72).to_pil()
-                    ts = ocr_tables(pil, a.lang)
+                    page_words = []
+                    ts = ocr_tables(pil, a.lang, page_words)
+                    pages.append(page_coverage(pi + 1, page_words, ts, None))
                 else:
                     ts = text_tables(page)
                     if not ts and a.unruled:
@@ -710,6 +776,7 @@ def main():
                         prev = found[-1] if found else None
                         if not ts and prev and prev["mode"] == "unruled" and prev["page"] == pi:
                             ts = unruled_continuation(page, prev)
+                    pages.append(page_coverage(pi + 1, join_touching_numbers(page.extract_words()), ts, True))
                 for t in ts:
                     t["page"] = pi + 1
                     found.append(t)
@@ -750,19 +817,35 @@ def main():
             next_row += len(t["grid"]) + 3
         src_vals = numeric_tokens(t["src_words"])
         grid_vals = numeric_tokens(" ".join(v or "" for row in t["grid"] for v in row).split())
-        ok = Counter(grid_vals) == Counter(src_vals)
+        ocr = t["mode"].startswith("ocr")
+        ok = Counter(grid_vals) == Counter(src_vals) and not ocr
         allok += ok
+        match = "OK" if ok else labels["ocr_review"] if ocr else labels["needs_review"]
         note = labels["title_box"] if looks_like_title_box(t["grid"], nums) else ""
         chk.append([
             name, t["page"], t["mode"], len(t["grid"]), len(t["grid"][0]), len(nums), round(sum(nums), 6),
-            len(grid_vals), round(sum(grid_vals), 6), len(src_vals), round(sum(src_vals), 6), "OK" if ok else labels["needs_review"],
+            len(grid_vals), round(sum(grid_vals), 6), len(src_vals), round(sum(src_vals), 6), match,
             "; ".join(f"{get_column_letter(c)}={round(v, 6):,}" for c, v in sorted(colsum.items())),
             note,
         ])
+    # Whole-page coverage: numbers that never reached a table cannot be seen by the per-table rows above.
+    chk.append([])
+    chk.append(labels["page_headers"])
+    for c in chk[chk.max_row]:
+        c.font = Font(bold=True)
+        c.fill = HEAD
+    review = 0
+    for p in pages:
+        review += p["status"] in ("missed", "ocr")
+        chk.append([
+            p["page"], p["mode"], p["total"], p["moved"], p["left"],
+            round(p["left"] / p["total"], 3) if p["total"] else 0, p["lines"], labels["page_status"][p["status"]],
+        ])
+        chk.cell(row=chk.max_row, column=6).number_format = "0.0%"
     for col, w in zip("ABCDEFGHIJKLMN", [12, 7, 6, 6, 6, 9, 16, 9, 16, 9, 16, 9, 60, 18]):
         chk.column_dimensions[col].width = w
     wb.save(a.xlsx)
-    print(f"tables={len(found)} check_ok={allok}/{len(found)} -> {a.xlsx}")
+    print(f"tables={len(found)} check_ok={allok}/{len(found)} pages_need_review={review}/{len(pages)} -> {a.xlsx}")
 
 
 if __name__ == "__main__":

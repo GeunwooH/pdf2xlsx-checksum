@@ -16,9 +16,14 @@ def test_census_example_matches_source(tmp_path):
     )
     assert "check_ok=2/2" in run.stdout
     rows = list(openpyxl.load_workbook(out)["검산"].iter_rows(min_row=2, values_only=True))
-    assert [(r[0], r[5], r[9], r[11]) for r in rows] == [
+    assert [(r[0], r[5], r[9], r[11]) for r in rows[:2]] == [
         ("T01_p1", 206, 206, "OK"),
         ("T02_p2", 351, 351, "OK"),
+    ]
+    # Page rows: numbers on the page, numbers in tables, not in tables, table-like lines outside tables, status.
+    assert [(r[0], r[2], r[3], r[4], r[6], r[7]) for r in rows[4:]] == [
+        (1, 208, 206, 2, 0, "OK"),
+        (2, 353, 351, 2, 0, "OK"),
     ]
 
 
@@ -179,7 +184,7 @@ def test_title_box_note(tmp_path):
     )
     ws = openpyxl.load_workbook(out)["검산"]
     assert ws.cell(row=1, column=14).value == "참고"
-    assert [r[13] for r in ws.iter_rows(min_row=2, values_only=True)] == [None, None]
+    assert [r[13] for r in ws.iter_rows(min_row=2, max_row=3, values_only=True)] == [None, None]
 
 
 def test_templates_build_with_match_formulas(tmp_path):

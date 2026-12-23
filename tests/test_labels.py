@@ -29,8 +29,14 @@ def test_english_checksum_labels_leave_extracted_data_unchanged(tmp_path):
         "Numeric cell sum", "Numeric tokens", "Numeric token sum",
         "Source numbers", "Source sum", "Match", "Column totals", "Note",
     )
-    assert [row[11] for row in rows[1:]] == ["OK"]
-    assert rows[1:] == list(default["검산"].values)[1:]
+    assert [row[11] for row in rows[1:2]] == ["OK"]
+    assert rows[3][:8] == (
+        "Page", "Method", "Numbers on page", "Numbers in tables", "Numbers not in tables",
+        "Share not in tables", "Table-like lines outside tables", "Page status",
+    )
+    assert rows[4][7] == "OK"
+    assert rows[1:3] == list(default["검산"].values)[1:3]
+    assert rows[4][:7] == list(default["검산"].values)[4][:7]
     assert list(english["T01_p1"].values) == list(default["T01_p1"].values)
 
 
@@ -54,7 +60,7 @@ def test_english_warnings_are_localized_without_changing_checksum_logic(tmp_path
 
     out = tmp_path / "warnings.xlsx"
     table = {"grid": [["Title"], ["Text"]], "merges": [], "mode": "text",
-             "src_words": ["42"]}
+             "src_words": ["42"], "bbox": (0, 0, 1, 1)}
     monkeypatch.setattr(pdf2xlsx, "text_tables", lambda page: [table])
     monkeypatch.setattr(sys, "argv", [
         "pdf2xlsx", str(ROOT / "examples" / "hard-cases.pdf"), str(out),

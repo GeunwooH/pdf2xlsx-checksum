@@ -94,7 +94,7 @@ pip install https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1
 | `--single-sheet` | 꺼짐 | 모든 표를 `표` 시트 하나에 위아래로 이어 붙입니다. 표마다 `T01_p3 (3쪽)` 같은 제목 행이 들어갑니다. 검산 시트는 그대로입니다. |
 | `--unruled` | 꺼짐 | 괘선 표를 못 찾은 텍스트 쪽에서, 은행 거래내역처럼 머리글 아래 가로선 하나만 있고 칸 선이 없는 표를 찾습니다. 열은 글자 사이의 빈 간격으로 나눕니다. 데이터 행 절반 이상에 숫자가 있어야 표로 보고, 두 줄로 접힌 적요는 윗행에 붙이며, 머리글 없이 다음 쪽으로 이어지는 행도 같은 표로 읽습니다(이어지는 쪽만 `--pages`로 고르면 앞쪽 머리글이 없어 찾지 못하니 앞쪽부터 함께 고르세요). 검산 시트 `방식` 칸에 `unruled`로 표시됩니다. |
 
-실행이 끝나면 `tables=2 check_ok=2/2 -> 결과.xlsx`처럼 표 개수와 검산 통과 개수를 출력합니다.
+실행이 끝나면 `tables=2 check_ok=2/2 pages_need_review=0/2 -> 결과.xlsx`처럼 표 개수, 검산 통과 표 개수, 확인이 필요한 쪽 수를 출력합니다.
 
 ## `검산` 시트 읽는 법
 
@@ -111,7 +111,18 @@ pip install https://github.com/GeunwooH/pdf2xlsx-checksum/releases/download/v0.1
 | 열별 합계 | 열마다 숫자 합계. 원본의 합계 행과 대조할 때 씁니다. |
 | 참고 | 숫자가 하나도 없는 4행×3열 이하의 작은 표에 `제목 상자일 수 있음`을 적습니다. 재무제표 머리 상자처럼 표가 아닌 상자를 지울 때 참고하세요. |
 
-`OK`는 "찾아낸 표 상자 안의 PDF 숫자가 하나도 빠지거나 바뀌지 않고 표 안에 들어갔다"는 뜻입니다. 표 상자 밖으로 나간 열까지 보증하지는 않습니다(아래 한계 참고). 셀 위치까지 보증하지는 않으므로, 열이 밀린 곳이 없는지는 열별 합계로 한 번 더 확인하세요.
+표 행 아래에는 쪽마다 한 행이 있습니다. 표 상자만 보는 검산은 표를 통째로 놓친 경우를 잡지 못하므로(#33), 쪽 전체의 숫자와 표로 옮긴 숫자를 비교합니다.
+
+| 열 | 뜻 |
+|---|---|
+| 쪽, 방식 | 원본 쪽 번호, `text` 또는 `ocr` |
+| 쪽 전체 숫자 수, 표로 옮긴 숫자 수, 표에 없는 숫자 수, 비율 | 쪽 번호·날짜·각주·본문 숫자는 원래 표 밖에 있으므로 이 값만으로는 실패로 보지 않습니다. |
+| 표 밖 표 모양 줄 | 표 상자 밖에서 숫자가 2개 이상이고 단어의 3분의 1 이상이 숫자인 줄의 수 |
+| 쪽 상태 | `OK`, `표 없음`, `확인 필요: 표를 놓치거나 잘랐을 수 있음`(표 모양 줄 3개 이상), `확인 필요: OCR 쪽은 원문과 대조할 수 없음` |
+
+기준값(표 모양 줄 3개)은 잰 값에서 골랐습니다. 회귀 세트와 리허설 텍스트 PDF 11개 186쪽(본문에 숫자가 많은 보도자료 포함)에서는 한 쪽에 많아야 1줄이었고, 표를 놓친 쪽(칸 선 없는 연보 표 100쪽)은 모두 3줄 이상이었습니다.
+
+**검산이 보증하는 것과 보증하지 못하는 것.** 표 행의 `OK`는 "찾아낸 표 상자 안의 PDF 숫자가 하나도 빠지거나 바뀌지 않고 표 안에 들어갔다"는 뜻입니다. 쪽 행의 `OK`는 그 쪽에서 표 모양인데 표로 옮기지 않은 줄이 3줄 미만이라는 뜻입니다. 두 가지 모두 셀 위치까지 보증하지는 않으므로, 열이 밀린 곳이 없는지는 열별 합계로 한 번 더 확인하세요. 표 밖에 숫자 한두 개만 남은 줄이나 표 상자 밖으로 나간 열 하나는 쪽 검산도 잡지 못할 수 있습니다(아래 한계 참고). OCR 쪽은 원문도 OCR 결과라 스스로를 확인할 수 없으므로, 숫자 개수가 맞아도 표와 쪽 모두 `OK`가 나오지 않습니다.
 
 ## 손으로 쓰는 빈 검산 템플릿
 
@@ -241,11 +252,13 @@ Use `--labels en` for English workbook labels: the checksum sheet, headers, stat
 
 `--unruled` (off by default): on text pages where no ruled table is found, look for statement-style tables with one rule under the header and no cell lines (many bank statements). Columns are split at the empty gaps between words, at least half the data rows must contain numbers, wrapped memo lines join the row above, and rows that continue on the next page without a header are read as the same table (select the page with the header too; a continuation page picked alone with `--pages` is not found). Such tables show `unruled` in the checksum sheet's method column. Example: `examples/unruled-statement.pdf`.
 
-It prints `tables=N check_ok=K/N -> out.xlsx`.
+It prints `tables=N check_ok=K/N pages_need_review=R/P -> out.xlsx`.
 
 ## The checksum sheet
 
-One row per table: rows/columns, count and sum of numeric cells, count and sum of every number found in the table text, count and sum of the numbers read directly from the PDF inside the table box, a match flag (`OK` or `확인 필요` = "needs review"), per-column sums, and a note column that marks tiny number-free tables as possible title boxes (`제목 상자일 수 있음`). `OK` means no number inside the detected table box was lost or changed. It does not prove every value sits in the right cell; use the column sums against the PDF's total rows for that.
+One row per table: rows/columns, count and sum of numeric cells, count and sum of every number found in the table text, count and sum of the numbers read directly from the PDF inside the table box, a match flag (`OK` or `확인 필요` = "needs review"), per-column sums, and a note column that marks tiny number-free tables as possible title boxes (`제목 상자일 수 있음`). Below the table rows there is one row per page, because a table that was missed entirely never gets a table row (#33): numbers on the whole page, numbers that reached a table, numbers not in any table and their share, the count of table-like lines outside every table box (2+ numbers making up at least a third of the line), and a page status. Page numbers, dates, footnotes and prose stay outside tables legitimately, so the share alone is not a failure. A page with 3 or more table-like lines outside tables reads `확인 필요: 표를 놓치거나 잘랐을 수 있음` (a table may be missed or cut); on 186 pages of 11 good text PDFs (regression set and rehearsal files) no page had more than 1 such line, while every page of a missed no-ruling yearbook table had 3 or more.
+
+**What the checksum proves and what it does not.** A table-row `OK` means no number inside the detected table box was lost or changed. A page-row `OK` means fewer than 3 table-like lines on that page stayed out of the tables. Neither proves every value sits in the right cell; use the column sums against the PDF's total rows for that. A stray line with one or two numbers, or one column outside the table box, can still slip past the page check. OCR pages can never confirm themselves, because the source numbers are the OCR result too: they never show `OK`, neither per table (`OCR: 확인 필요`) nor per page.
 
 ## Blank checksum template
 
