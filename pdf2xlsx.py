@@ -455,7 +455,60 @@ def gap_columns(words, x0, x1, min_gap):
     return seps
 
 
-def ocr_words(pil, lang):
+
+def remove_long_rules(pil, min_length=80):
+    """Remove long horizontal and vertical ruling lines from an OCR copy."""
+    gray = np.asarray(pil.convert("L"))
+    dark = gray < 160
+    height, width = dark.shape
+
+    remove = np.zeros_like(dark, dtype=bool)
+
+    # Detect long horizontal dark runs.
+    for y in range(height):
+        positions = np.flatnonzero(dark[y])
+        if len(positions) == 0:
+            continue
+
+        groups = np.split(
+            positions,
+            np.where(np.diff(positions) > 1)[0] + 1
+        )
+
+        for group in groups:
+            if len(group) >= min_length:
+                x0 = max(0, group[0] - 2)
+                x1 = min(width, group[-1] + 3)
+                y0 = max(0, y - 2)
+                y1 = min(height, y + 3)
+                remove[y0:y1, x0:x1] = True
+
+    # Detect long vertical dark runs.
+    for x in range(width):
+        positions = np.flatnonzero(dark[:, x])
+        if len(positions) == 0:
+            continue
+
+        groups = np.split(
+            positions,
+            np.where(np.diff(positions) > 1)[0] + 1
+        )
+
+        for group in groups:
+            if len(group) >= min_length:
+                y0 = max(0, group[0] - 2)
+                y1 = min(height, group[-1] + 3)
+                x0 = max(0, x - 2)
+                x1 = min(width, x + 3)
+                remove[y0:y1, x0:x1] = True
+
+    cleaned = gray.copy()
+    cleaned[remove] = 255
+
+    from PIL import Image
+    return Image.fromarray(cleaned)
+
+def ocr_words(pil, lang, psm=6):
     W, H = pil.size
     try:
         from ocrmac import ocrmac
@@ -474,7 +527,13 @@ def ocr_words(pil, lang):
         return out
     except ImportError:
         import pytesseract
-        data = pytesseract.image_to_data(pil, lang=lang, config="--psm 6", output_type=pytesseract.Output.DICT)
+        ocr_image = remove_long_rules(pil)
+        data = pytesseract.image_to_data(
+            ocr_image,
+            lang=lang,
+            config=f"--psm {psm}",
+            output_type=pytesseract.Output.DICT
+        )
         return [
             {"x0": data["left"][i], "x1": data["left"][i] + data["width"][i], "top": data["top"][i], "bottom": data["top"][i] + data["height"][i], "text": data["text"][i].strip()}
             for i in range(len(data["text"]))
@@ -515,8 +574,116 @@ def faint_rule_rows(nd, fixed_rows):
             out.append(y)
     return out
 
+def unruled_ocr_rows(words, height):
+    """Recover numeric rows from OCR text without relying on horizontal rules."""
+    words = [
+        w for w in words
+        if w["bottom"] - w["top"] < height * 0.05
+        and parse_number(fix_ocr_number(w["text"])) is not None
+    ]
+    if not words:
+        return []
 
-def ocr_tables(pil, lang):
+    words.sort(key=lambda w: (w["top"] + w["bottom"]) / 2)
+
+    row_groups = []
+    for word in words:
+        cy = (word["top"] + word["bottom"]) / 2
+        if not row_groups:
+            row_groups.append([word])
+            continue
+
+        prev_y = sum(
+            (w["top"] + w["bottom"]) / 2 for w in row_groups[-1]
+        ) / len(row_groups[-1])
+
+        if abs(cy - prev_y) <= height * 0.012:
+            row_groups[-1].append(word)
+        else:
+            row_groups.append([word])
+
+    return [
+        sorted(row, key=lambda w: w["x0"])
+        for row in row_groups
+        if len(row) >= 4
+    ]
+
+def unruled_ocr_table(words, tables, height, width):
+    """Build a numeric grid from unruled OCR rows outside detected tables."""
+    candidates = []
+
+    for w in words:
+        cx = (w["x0"] + w["x1"]) / 2
+        cy = (w["top"] + w["bottom"]) / 2
+
+        inside = any(
+            x0 <= cx <= x1 and y0 <= cy <= y1
+            for t in tables
+            for x0, y0, x1, y1 in [t["bbox"]]
+        )
+        if not inside:
+            candidates.append(w)
+
+    rows = unruled_ocr_rows(candidates, height)
+    rows = [row for row in rows if len(row) >= 7]
+
+    if len(rows) < 4:
+        return None
+
+    centers = sorted(
+        (w["x0"] + w["x1"]) / 2
+        for row in rows for w in row
+    )
+
+    clusters = []
+    for x in centers:
+        if not clusters or x - clusters[-1][-1] > 85:
+            clusters.append([x])
+        else:
+            clusters[-1].append(x)
+
+    columns = [
+        float(np.median(cluster))
+        for cluster in clusters
+    ]
+
+    if len(columns) < 7:
+        return None
+
+    grid = []
+    src_words = []
+
+    for row in rows:
+        cells = [[] for _ in columns]
+
+        for w in row:
+            cx = (w["x0"] + w["x1"]) / 2
+            c = min(
+                range(len(columns)),
+                key=lambda i: abs(columns[i] - cx)
+            )
+            cells[c].append((w["x0"], fix_ocr_number(w["text"])))
+            src_words.append(fix_ocr_number(w["text"]))
+
+        grid.append([
+            " ".join(text for _, text in sorted(cell))
+            for cell in cells
+        ])
+
+    return {
+        "grid": grid,
+        "merges": [],
+        "bbox": (
+            min(w["x0"] for row in rows for w in row),
+            min(w["top"] for row in rows for w in row),
+            max(w["x1"] for row in rows for w in row),
+            max(w["bottom"] for row in rows for w in row),
+        ),
+        "src_words": src_words,
+        "mode": "ocr-unruled",
+    }
+
+def ocr_tables(pil, lang, psm=6):
     pil, angle = deskew(pil)
     g = np.asarray(pil.convert("L"))
     dark = g < 150
@@ -537,7 +704,8 @@ def ocr_tables(pil, lang):
         else:
             cur.append(y)
     groups.append(cur)
-    allw = [w for w in ocr_words(pil, lang) if w["bottom"] - w["top"] < H * 0.05]
+    ocr_result = ocr_words(pil, lang) if psm == 6 else ocr_words(pil, lang, psm=psm)
+    allw = [w for w in ocr_result if w["bottom"] - w["top"] < H * 0.05]
     tables = []
     for ys in groups:
         if len(ys) < 2 or ys[-1] - ys[0] < 40:
@@ -556,6 +724,7 @@ def ocr_tables(pil, lang):
             vx += [xl + x for x in merge_close(runs(fb.sum(axis=0) > (y1 - y0) * 0.6), 10) if all(abs(xl + x - v) > 12 for v in vx)]
         xs = sorted(set([xl] + vx + [xr]))
         xs = merge_close(xs, 15)
+
         if len(xs) < 4:
             xs = gap_columns(words, xl, xr, max(18, int(W * 0.012)))
         rows = merge_close(sorted(set(ys)), 8)
@@ -573,8 +742,12 @@ def ocr_tables(pil, lang):
         grid, merges = prune(grid, [])
         if len(grid) >= 2:
             tables.append({"grid": grid, "merges": merges, "bbox": (xl, y0, xr, y1), "src_words": [fix_ocr_number(w["text"]) for w in words], "mode": f"ocr({angle:+.1f}°)"})
-    return tables
 
+    fallback = unruled_ocr_table(allw, tables, H, W)
+    if fallback:
+        tables.append(fallback)
+
+    return tables
 
 THIN = Side(style="thin", color="999999")
 BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
@@ -703,6 +876,11 @@ def main():
                 if a.ocr == "force" or (a.ocr == "auto" and not has_text):
                     pil = doc[pi].render(scale=a.dpi / 72).to_pil()
                     ts = ocr_tables(pil, a.lang)
+
+                    if len(ts) <= 1:
+                        alt = ocr_tables(pil, a.lang, psm=11)
+                        if len(alt) > len(ts):
+                            ts = alt
                 else:
                     ts = text_tables(page)
                     if not ts and a.unruled:
