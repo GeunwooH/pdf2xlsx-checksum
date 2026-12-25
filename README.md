@@ -165,6 +165,13 @@ PDF가 많거나 스캔본이라 검수가 필요하면 변환과 검수까지 �
 - 포트폴리오와 사례: https://geunwooh.github.io/data-portfolio/
 - 의뢰(Contra): https://contra.com/s/7ARNssZQ-pdf-tables-to-clean-excel-with-a-checksum-sheet
 
+## 후원 / Sponsor
+
+GitHub Sponsors로 이 도구의 유지보수를 후원할 수 있습니다: https://github.com/sponsors/GeunwooH
+
+- 월 후원: 버그·읽지 못하는 양식 이슈에 우선 대응합니다(이슈 제목 앞에 `[sponsor]`).
+- 일회 후원: 공개해도 되는 파일 한 묶음을 변환하고 원본 합계 대조표를 붙여 이슈 댓글로 돌려드립니다. 비공개 문서는 공개 이슈에 올리지 마세요.
+
 ## 기여
 
 버그 신고와 수정 제안을 환영합니다. 개발 환경과 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있고, 처음이라면 [good first issue](https://github.com/GeunwooH/pdf2xlsx-checksum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)부터 보세요.
@@ -284,6 +291,13 @@ For a large batch or scans that need checking by a person:
 
 - Portfolio: https://geunwooh.github.io/data-portfolio/
 - Hire on Contra: https://contra.com/s/7ARNssZQ-pdf-tables-to-clean-excel-with-a-checksum-sheet
+
+## Sponsor
+
+You can sponsor maintenance of this tool on GitHub Sponsors: https://github.com/sponsors/GeunwooH
+
+- Monthly: issues you open (bugs, layouts that do not parse) are answered and fixed first; prefix the title with `[sponsor]`.
+- One-time: one set of shareable files converted with a source-total checksum sheet, returned as an issue comment. Do not post private documents in a public issue.
 
 ## Contributing
 
